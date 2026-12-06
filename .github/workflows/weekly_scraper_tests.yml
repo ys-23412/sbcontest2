@@ -2,6 +2,8 @@ name: Weekly Scraper Tests
 
 # Checks that the Single Day Schedule scrapers (RDN, Port Hardy, SRD/scr, CanadaBuys)
 # still match their websites' page structure, and posts the result to Discord.
+# A second job does the same for the Bonfire portals, in a real browser, and posts
+# its own result.
 on:
   workflow_dispatch: # Allows manual trigger
   schedule:
@@ -42,3 +44,65 @@ jobs:
 
       - name: Run tests and report to Discord
         run: python -m tests.run_and_report
+
+  # Runs the Bonfire scraper once over every portal (listing, then two tender pages each)
+  # without uploading anything: tests/test_live_bonfire.py. Portals that are answered with
+  # Cloudflare's bot check fail their test, so expect some red here; the report names them.
+  bonfire_live_check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DISPLAY: ":99"
+      SCRAPER_TEST_NAME: "Bonfire live check"
+      SCRAPER_TEST_SITES: "the Bonfire portals"
+      TENDER_BASE_SAANICH_URL: ${{ secrets.TENDER_BASE_SAANICH_URL }}
+      TENDER_BASE_BCTRANSIT_URL: ${{ secrets.TENDER_BASE_BCTRANSIT_URL }}
+      TENDER_BASE_UVIC_URL: ${{ secrets.TENDER_BASE_UVIC_URL }}
+      TENDER_BASE_NORTHCOW_URL: ${{ secrets.TENDER_BASE_NORTHCOW_URL }}
+      TENDER_BASE_VIC_URL: ${{ secrets.TENDER_BASE_VIC_URL }}
+      TENDER_BASE_CVRD_URL: ${{ secrets.TENDER_BASE_CVRD_URL }}
+      TENDER_BASE_FNHA_URL: ${{ secrets.TENDER_BASE_FNHA_URL }}
+      TENDER_BASE_COURTENAY_URL: ${{ secrets.TENDER_BASE_COURTENAY_URL }}
+      TENDER_BASE_CENTRALSAANICH_URL: ${{ secrets.TENDER_BASE_CENTRALSAANICH_URL }}
+      TENDER_BASE_FRASERHEALTH_URL: ${{ secrets.TENDER_BASE_FRASERHEALTH_URL }}
+      TENDER_BASE_ICBC_URL: ${{ secrets.TENDER_BASE_ICBC_URL }}
+      TENDER_BASE_PHSA_URL: ${{ secrets.TENDER_BASE_PHSA_URL }}
+      TENDER_BASE_COMOX_URL: ${{ secrets.TENDER_BASE_COMOX_URL }}
+      TENDER_BASE_ISLANDHEALTH_URL: ${{ secrets.TENDER_BASE_ISLANDHEALTH_URL }}
+      TENDER_BASE_VIU_URL: ${{ secrets.TENDER_BASE_VIU_URL }}
+      TENDER_BASE_PRYCE_URL: ${{ secrets.TENDER_BASE_PRYCE_URL }}
+      # The check goes direct, which costs nothing. Uncomment all three to send it through
+      # the paid IPRoyal proxy like the scheduled scrape (about 50 page loads of proxy data a week).
+      # BONFIRE_LIVE_USE_PROXY: "1"
+      # IPROYAL_USERNAME: ${{ secrets.IPROYAL_USERNAME }}
+      # IPROYAL_PASSWORD: ${{ secrets.IPROYAL_PASSWORD }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+
+      - name: Install system dependencies (Chrome/Xvfb)
+        run: |
+          curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | sudo gpg --dearmor --yes --batch -o /usr/share/keyrings/google-chrome.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+          sudo apt update
+          sudo apt install -y google-chrome-stable
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements_tenders.txt
+          pip install pytest
+
+      - name: Run the Bonfire live check and report to Discord
+        run: |
+          # Start Xvfb
+          Xvfb :99 -screen 0 1920x1080x24 -ac +extension GLX +render -noreset &
+          python -m tests.run_and_report tests/test_live_bonfire.py

@@ -10,3 +10,5 @@ screenshots
 screenshots_rdn
 screenshots_canadabuys
 screenshots_srd
+# Bonfire's browser caches and saved tender details (fetch_tenders_all.py)
+downloaded_bundles

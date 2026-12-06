@@ -76,7 +76,9 @@ jobs:
           pip install -r requirements.txt
           pip install -r requirements_tenders.txt
 
-      - name: Restore browser profile (cookies + HTTP cache) from the last run
+      # fetch_tenders_all.py keeps only Chrome's caches and bonfire_state.json in this folder
+      # (no cookies or site storage); see keep_only_caches()
+      - name: Restore browser caches and saved tender details from the last run
         id: profile-cache
         uses: actions/cache/restore@v4
         with:
@@ -135,7 +137,7 @@ jobs:
           rm -f SingletonLock SingletonCookie SingletonSocket
           du -sh .
 
-      - name: Save browser profile for the next run
+      - name: Save browser caches and tender details for the next run
         if: steps.tidy.outputs.save == 'true'
         uses: actions/cache/save@v4
         with:

@@ -9,6 +9,7 @@ import random
 import traceback
 import re
 import json
+import shutil
 from pathlib import Path
 # Pydoll Imports
 from pydoll.browser.chromium import Chrome
@@ -17,32 +18,83 @@ from pydoll.browser.tab import Tab
 from pydoll.constants import Key, By, ScrollPosition
 from pydoll.protocol.network.types import ErrorReason
 from pydoll.protocol.fetch.events import FetchEvent, RequestPausedEvent
+from pydoll.protocol.network.events import NetworkEvent
 from pydoll.protocol.fetch.types import AuthChallengeResponseType
 from pydoll.commands import FetchCommands
 import random
 import string
+
+from lib.bonfire_budget import ProxyBudget, looks_like_bot_check
 # Assuming you have a captcha solving utility like the one in your example
 # If not, you may need to find or create one. For this example, we will
 # assume a placeholder function exists.
 # copied from bc bid logic
 
 BUNDLE_DIR = Path("./downloaded_bundles")
+# Tender details already read, and which portals are being bot-checked. Lives next to the
+# browser profile so the workflow's profile cache carries it from one run to the next.
+STATE_FILE = BUNDLE_DIR / "bonfire_state.json"
 
-# 1. Locate the expected Profile directory paths
-default_profile_dir = BUNDLE_DIR / "Default"
 
-# 2. Force create the folder tree if it doesn't exist
-default_profile_dir.mkdir(parents=True, exist_ok=True)
+# What is kept of the saved browser profile between runs: Chrome's HTTP cache and compiled
+# script cache, so pages load faster, plus the scraper's own state file.
+PROFILE_CACHE_FOLDERS = ("Cache", "Code Cache")
 
-# 3. Create empty placeholder files so nodriver doesn't throw a FileNotFoundError
-pref_file = default_profile_dir / "Preferences"
-pref_backup = default_profile_dir / "Preferences.backup"
 
-if not pref_file.exists():
-    pref_file.write_text(json.dumps({}))
-if not pref_backup.exists():
-    pref_backup.write_text(json.dumps({}))
-    
+def _remove(path):
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path, ignore_errors=True)
+    else:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
+def keep_only_caches(profile_dir=None):
+    """
+    Reduce the saved browser profile to its caches. Returns how many entries were removed.
+
+    The profile is carried from run to run, and every run leaves through a different
+    proxy address. Cookies and site storage are the part of a profile a website can see,
+    so each run showed Cloudflare cookies that had been issued to another address hours
+    earlier. The scraper is not logged in and those cookies had expired anyway, so they
+    bought nothing. Set BONFIRE_KEEP_PROFILE=1 to keep the whole profile as before.
+    """
+    profile_dir = Path(profile_dir or BUNDLE_DIR)
+    default_dir = profile_dir / "Default"
+    if os.getenv("BONFIRE_KEEP_PROFILE") == "1" or not default_dir.is_dir():
+        return 0
+    removed = 0
+    for entry in list(profile_dir.iterdir()):
+        if entry.name not in ("Default", STATE_FILE.name):
+            _remove(entry)
+            removed += 1
+    for entry in list(default_dir.iterdir()):
+        if entry.name not in PROFILE_CACHE_FOLDERS:
+            _remove(entry)
+            removed += 1
+    return removed
+
+
+def ensure_profile_dir():
+    """Create the browser profile folder with placeholder Preferences files (was done at import)."""
+    # 1. Locate the expected Profile directory paths
+    default_profile_dir = BUNDLE_DIR / "Default"
+
+    # 2. Force create the folder tree if it doesn't exist
+    default_profile_dir.mkdir(parents=True, exist_ok=True)
+
+    # 3. Create empty placeholder files so nodriver doesn't throw a FileNotFoundError
+    pref_file = default_profile_dir / "Preferences"
+    pref_backup = default_profile_dir / "Preferences.backup"
+
+    if not pref_file.exists():
+        pref_file.write_text(json.dumps({}))
+    if not pref_backup.exists():
+        pref_backup.write_text(json.dumps({}))
+
+
 # Global variable to track login status across different portal attempts
 LOGIN_DISABLED = True
 
@@ -247,14 +299,45 @@ def get_tag_on_details_page(soup, labelText="Project Description:"):
         return "" # Return empty if the label itself is not found
 
 
-async def fetch_single_tender(tab: Tab, config: dict):
+def tender_row(row, full_link, saved=None):
     """
-    Asynchronously navigates to a URL using a given Camoufox browser instance, 
+    A CSV row for a tender whose detail page was not loaded in this run.
+
+    saved: details read on an earlier run (None when there are none: the listing columns
+    are then all there is). Close date and days left come from the listing, which is
+    loaded on every run and shows them in the same format as the detail page.
+    """
+    saved = saved or {}
+
+    def pick(listing_column, saved_field):
+        value = row.get(listing_column)
+        return value if isinstance(value, str) and value.strip() else saved.get(saved_field, "")
+
+    return [
+        pick('Status', 'status'), pick('Ref. #', 'ref'), pick('Project', 'project'),
+        saved.get('type', ''), full_link, saved.get('project_description', ''),
+        saved.get('open_date', ''), pick('Close Date', 'close_date'), pick('Days Left', 'days_left'),
+        saved.get('contact_information', ''),
+    ]
+
+
+async def leave_page(tab: Tab):
+    """Leave a bot-check page so it stops downloading through the proxy while the scraper moves on."""
+    try:
+        await tab.go_to('about:blank', timeout=10)
+    except Exception as e:
+        print(f"Could not leave the page: {e}")
+
+
+async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None):
+    """
+    Asynchronously navigates to a URL using a given Camoufox browser instance,
     retrieves the inner HTML, and scrapes tender data.
-    
+
     Args:
         browser (AsyncCamoufox): The persistent AsyncCamoufox browser instance.
         config (dict): A dictionary containing 'base_url', 'csv_file_name', and 'city_name'.
+        budget (ProxyBudget): saved tender details, the stop-on-failure rule and the traffic meter.
     """
 
     global LOGIN_DISABLED
@@ -262,6 +345,10 @@ async def fetch_single_tender(tab: Tab, config: dict):
     BASE_URL = config['base_url']
     CSV_FILE_NAME = config['csv_file_name']
     CITY_NAME = config['city_name']
+    # city_name is shared by three portals ("victoria"), so the CSV name identifies the portal
+    PORTAL = CSV_FILE_NAME.replace('bonfire_', '').replace('_with_links.csv', '')
+    if budget is None:
+        budget = ProxyBudget()
 
     EMAIL = os.getenv('EMAIL')
     PASSWORD = os.getenv('PASSWORD')
@@ -272,10 +359,17 @@ async def fetch_single_tender(tab: Tab, config: dict):
 
     print(f"\n--- Starting fetch for {CITY_NAME.capitalize()} tenders ---")
 
+    if not budget.may_open_portal(PORTAL):
+        # Left alone after failing on its last runs; nothing from it could be uploaded
+        budget.counts['portal_skipped'] += 1
+        return
+
     try:
         # Create a new page for each tender within the existing browser instance
         print(f"Navigating to {BASE_URL} page...")
         initial_url = f'{BASE_URL}'
+        bytes_before_listing = budget.meter.proxied_bytes
+        budget.counts['listing'] += 1
         async with tab.expect_cloudflare_turnstile():
             await tab.go_to(initial_url)
         login_flag = False
@@ -335,6 +429,15 @@ async def fetch_single_tender(tab: Tab, config: dict):
             page_source = await tab.page_source()
             with open(f"{base_dir}/{CITY_NAME}_bonfire.html", "w", encoding='utf-8', errors='ignore') as f:
                 f.write(page_source)
+
+            if looks_like_bot_check(page_source):
+                # No table to read, and every further page on this portal would be checked too.
+                budget.counts['listing_bot_check'] += 1
+                budget.meter.add_to_bucket('bot check', bytes_before_listing)
+                print(f"Bot check instead of the listing for {CITY_NAME}. Leaving this portal for a later run.")
+                await leave_page(tab)
+                return
+            budget.meter.add_to_bucket('listing', bytes_before_listing)
 
             # --- 2. Scrape the Main Table ---
             print(f"Parsing opportunities table for {CITY_NAME}...")
@@ -397,20 +500,39 @@ async def fetch_single_tender(tab: Tab, config: dict):
 
             # --- 3. Scrape Detail Pages ---
             project_data = []
+            portal_loads = 0  # detail pages loaded for this portal in this run
             for index, row in content_df.iterrows():
                 action_link = row["Action Link"]
                 if action_link:
                     full_link = f"{BASE_URL}{action_link}"
+
+                    # Every page load goes through the paid proxy, so only load what is new.
+                    saved = budget.store.get(full_link)
+                    if saved:
+                        # Read on an earlier run: tender details do not change between runs.
+                        budget.counts['reused'] += 1
+                        project_data.append(tender_row(row, full_link, saved))
+                        continue
+                    if not budget.gate.may_load(PORTAL):
+                        # Three pages of this portal failed in a row. No more tries now: the next run is the retry.
+                        budget.counts['skipped'] += 1
+                        project_data.append(tender_row(row, full_link))
+                        continue
+
                     print(f"({index + 1}/{len(content_df)}) Navigating to detail page for {CITY_NAME}: {full_link}")
-                    
+                    bytes_before_page = budget.meter.proxied_bytes
+
                     try:
-                        if index < 2:
+                        # The first two pages loaded for a portal wait for its page check, as before
+                        if portal_loads < 2:
                             time_to_wait_captcha = 15 if 'fraserhealth' in full_link else 15
-                            
+                            portal_loads += 1
+
                             async with tab.expect_cloudflare_turnstile(time_to_wait_captcha=time_to_wait_captcha):
                                 await tab.go_to(full_link)
                         else:
                             # Direct navigation for everything else
+                            portal_loads += 1
                             await tab.go_to(full_link)
                             await asyncio.sleep(random.uniform(3, 4))
                         # dont need the human loop
@@ -424,6 +546,16 @@ async def fetch_single_tender(tab: Tab, config: dict):
                         # Take screenshot and get page source
                         screenshot_path = f"{base_dir}/{CITY_NAME}_tender_{index}.png"
                         await tab.take_screenshot(path=screenshot_path)
+
+                        if looks_like_bot_check(new_page_source):
+                            # Not a tender page. Do not parse it; three in a row end this portal's run.
+                            budget.gate.record(PORTAL, got_tender=False)
+                            budget.counts['bot_check'] += 1
+                            budget.meter.add_to_bucket('bot check', bytes_before_page)
+                            print(f"Bot check instead of the tender page for {CITY_NAME}: {full_link}")
+                            project_data.append(tender_row(row, full_link))
+                            await leave_page(tab)
+                            continue
 
                         # Parse details from the new page
                         detail_soup = BeautifulSoup(new_page_source, 'html.parser')
@@ -473,6 +605,9 @@ async def fetch_single_tender(tab: Tab, config: dict):
                             if not status_val: status_val = div_data.get('Status')
                             if not ref_val: ref_val = div_data.get('Ref. #')
                             if not project_val: project_val = div_data.get('Project')
+                        # Only an open date read from the tender's own fields is worth remembering;
+                        # the fallbacks below can pick up any date on any page.
+                        open_date_from_fields = open_date
                         # Mechanism 3: Final emergency fallback for open_date
                         new_page_source = await tab.page_source()
                         detail_soup = BeautifulSoup(new_page_source, 'html.parser')
@@ -514,6 +649,19 @@ async def fetch_single_tender(tab: Tab, config: dict):
                             open_date, close_date, days_left, contact_information
                         ]
                         project_data.append(page_data)
+                        # upload_tenders.py drops tenders without an open date, so a page
+                        # without one gave nothing, whatever it was
+                        budget.gate.record(PORTAL, got_tender=bool(open_date))
+                        budget.counts['loaded' if open_date else 'no_tender'] += 1
+                        budget.meter.add_to_bucket('tender', bytes_before_page)
+                        if open_date_from_fields:
+                            # Later runs reuse this instead of loading the page again
+                            budget.store.put(full_link, {
+                                'status': status_val, 'ref': ref_val, 'project': project_val,
+                                'type': type_text, 'project_description': project_description,
+                                'open_date': open_date, 'close_date': close_date,
+                                'days_left': days_left, 'contact_information': contact_information,
+                            })
                         if "fraserhealth" in full_link or "icbc" in full_link:
                             await asyncio.sleep(random.uniform(5, 8))
                             
@@ -521,6 +669,9 @@ async def fetch_single_tender(tab: Tab, config: dict):
                     except Exception as e:
                         traceback.print_exc()
                         print(f"Error processing link {full_link} for {CITY_NAME}: {e}")
+                        # A page that fails to load counts like a bot check: three in a row end this portal's run
+                        budget.gate.record(PORTAL, got_tender=False)
+                        budget.counts['no_tender'] += 1
                 else:
                     print(f"No Action Link found for row {index} in {CITY_NAME}.")
 
@@ -609,9 +760,12 @@ def build_browser_options(user_data_dir, proxy_server=None):
     return options
 
 
-async def enable_proxy_auth(browser, username, password):
+async def enable_proxy_auth(browser, username, password, meter=None):
     """
     Answer the proxy's login prompt for the whole session.
+
+    meter: optional TrafficMeter; every request passes through here (frames from other
+    sites included), so this is where requests per host are counted.
 
     pydoll's built-in handling (credentials embedded in --proxy-server) pauses every
     request until the first login prompt but only releases the *first* paused request.
@@ -622,6 +776,8 @@ async def enable_proxy_auth(browser, username, password):
     await browser.enable_fetch_events(handle_auth_requests=True)
 
     async def release(event):
+        if meter is not None:
+            meter.count_request(event.get('params', {}).get('request', {}).get('url'))
         try:
             await browser.continue_request(event['params']['requestId'])
         except Exception as e:
@@ -643,6 +799,35 @@ async def enable_proxy_auth(browser, username, password):
 
     await browser.on(FetchEvent.REQUEST_PAUSED, release)
     await browser.on(FetchEvent.AUTH_REQUIRED, answer_login)
+
+
+async def start_traffic_meter(tab, meter):
+    """Count what the tab downloads per host. Measuring only: a failure here must not stop the scrape."""
+    try:
+        await tab.enable_network_events()
+        await tab.on(NetworkEvent.REQUEST_WILL_BE_SENT, meter.on_request)
+        await tab.on(NetworkEvent.RESPONSE_RECEIVED, meter.on_response)
+        await tab.on(NetworkEvent.REQUEST_SERVED_FROM_CACHE, meter.on_served_from_cache)
+        await tab.on(NetworkEvent.LOADING_FINISHED, meter.on_finished)
+        await tab.on(NetworkEvent.LOADING_FAILED, meter.on_failed)
+    except Exception as e:
+        print(f"Traffic meter not started: {e}")
+
+
+def print_run_report(budget):
+    """Print what the run loaded and downloaded; also shown on the GitHub Actions run page."""
+    lines = budget.report()
+    print()
+    print("--- Proxy usage report ---")
+    for line in lines:
+        print(line)
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        try:
+            with open(summary_path, "a", encoding="utf-8") as fh:
+                fh.write("\n".join(["### Bonfire proxy usage", "", "```", *lines, "```", ""]))
+        except OSError:
+            pass
 
 
 # Bonfire portals to scrape, in order
@@ -668,6 +853,10 @@ TENDER_CONFIGS = [
 
 async def main():
     load_dotenv() # Load environment variables from .env file
+    removed = keep_only_caches()
+    if removed:
+        print(f"Saved browser profile reduced to its caches ({removed} other entries removed).")
+    ensure_profile_dir()
 
     tender_configs = TENDER_CONFIGS
 
@@ -690,13 +879,17 @@ async def main():
 
     options = build_browser_options(BUNDLE_DIR.resolve().as_posix(), proxy_server)
 
+    # Saved tender details, the stop-on-failure rule and the traffic meter (lib/bonfire_budget.py)
+    budget = ProxyBudget(STATE_FILE, bypass_patterns=PROXY_BYPASS_HOSTS, uses_proxy=bool(proxy_server))
+
     print("--- Initializing Pydoll Browser ---")
     has_errors = False
     try:
         async with Chrome(options=options) as browser:
             tab = await browser.start()
             if proxy_server:
-                await enable_proxy_auth(browser, proxy_username, proxy_password)
+                await enable_proxy_auth(browser, proxy_username, proxy_password, budget.meter)
+            await start_traffic_meter(tab, budget.meter)
             # --- START HIGH PERFORMANCE IMAGE BLOCKING ---
             # blocked_count = 0
             
@@ -727,13 +920,22 @@ async def main():
                     "city_name": config_item['city_name']
                 }
                 
-                await fetch_single_tender(tab, current_config)
+                await fetch_single_tender(tab, current_config, budget)
                 # Short rest between different portals
                 await asyncio.sleep(random.uniform(2, 5))
 
     except Exception as e:
         has_errors = True
         print(f"An error occurred during browser initialization or main loop: {e}")
+    finally:
+        # Keep what was learned even when the run stops early, then say where the data went
+        budget.finish()
+        print_run_report(budget)
+        # The workflow saves this folder for the next run: caches and the state file only
+        try:
+            keep_only_caches()
+        except OSError as e:
+            print(f"Could not tidy the browser profile: {e}")
 
     # if has_errors raise exception
     if has_errors:
