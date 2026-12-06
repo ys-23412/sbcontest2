@@ -61,6 +61,83 @@ The scraper uses neither kind of profile:
 - **Saved browser profile** (a Chrome user-data directory): pydoll starts each
   browser in a temporary one, and nothing here needs state between runs.
 
+## Bonfire: paid proxy (IPRoyal) data use
+
+`fetch_tenders_all.py` ("Scrap Sites", three runs a weekday) is the only scheduled
+job that sends its browser through the paid IPRoyal proxy. BC Bid, RDN and Port
+Hardy use the Squid VM.
+
+What the logs of nine runs (2026-12-02 to 2026-12-06) showed:
+
+- Every run loaded the 16 portal listings and then every open tender's detail page
+  again: 64-76 detail pages a run.
+- 42-57% of those detail pages were Cloudflare's "Just a moment..." bot check, not
+  the tender. The same seven portals (Powell River, UVic, BC Transit, City of
+  Victoria, Saanich, CVRD, FNHA) were checked on every detail page of every run,
+  and the scraper kept loading the next one.
+- A bot-checked page has no open date, and `upload_tenders.py` only uploads tenders
+  with a recent open date. Those loads cost proxy data and uploaded nothing.
+  **New tenders from those seven portals are not being uploaded** while their
+  detail pages are bot-checked; the changes below stop the waste, they do not get
+  the tenders through.
+
+What the scraper does now (`lib/bonfire_budget.py`):
+
+- **Reuses tender details.** Details read once are kept in
+  `downloaded_bundles/bonfire_state.json` (carried between runs by the workflow
+  cache). A later run takes close date and days left from the listing, which it
+  loads anyway, and does not open the detail page again.
+- **Stops a portal after three failed pages.** A detail page fails when it is a
+  bot check, does not load, or has no open date. A failed page is never loaded a
+  second time in the same run, and after three failed pages in a row the portal
+  is left alone for the rest of the run. The next scheduled run is the retry, and
+  it picks up where this one stopped. A portal that gives no tender on two runs
+  in a row rests for 12 hours: its listing is not loaded either, because nothing
+  from it can be uploaded. After the rest it is tried again, and each further
+  failed run doubles the rest (24 h, then 48 h at most). It does not try to get
+  past the check. Note that `upload_tenders.py` only takes tenders opened since
+  the last successful run, so a tender whose page was put off to the next run can
+  miss its upload; skipped portals are left to the manual check.
+- **Keeps only the caches of the browser profile.** Cookies and site storage are
+  the part of a profile a website sees. Every run leaves through a different proxy
+  address, so the saved profile showed Cloudflare cookies issued to another
+  address. Only `Default/Cache` and `Default/Code Cache` are kept now.
+- **Reports the traffic.** Each run prints a "Proxy usage report" (also on the run's
+  summary page): pages read, bot-checked, reused and skipped, and megabytes per
+  host. Frames from other sites (Cloudflare's widget) are counted as requests but
+  not measured, so read the megabytes as a lower bound. Nothing is capped: the
+  report only shows what was used.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `BONFIRE_FAILED_PAGE_LIMIT` | `3` | Failed detail pages in a row before a portal is left alone for the run (`0` = never stop and never rest a portal, as before) |
+| `BONFIRE_COOLDOWN_HOURS` | `12` | How long a portal that gave no tender on two runs in a row rests; doubles each time it is still so |
+| `BONFIRE_COOLDOWN_MAX_HOURS` | `48` | The longest such rest |
+| `BONFIRE_REUSE_DETAILS` | on | `0` loads every detail page on every run, as before |
+| `BONFIRE_KEEP_PROFILE` | off | `1` keeps the whole browser profile between runs, as before |
+
+### Bonfire live check
+
+`pytest -m live -k bonfire` (`tests/test_live_bonfire.py`) runs the scraper once in a
+real browser against the portals in `TENDER_BASE_*_URL`: every listing, then two
+tender pages per portal. It uploads nothing, does not sign in, and works in a
+temporary folder, not `downloaded_bundles`. There is one listing test and one
+tender-page test per portal, so the result names the portals that are bot-checked
+or whose page layout changed. Some failing is expected while portals are
+bot-checked. It goes direct unless `BONFIRE_LIVE_USE_PROXY=1` is set, because the
+proxy costs data. Without portal URLs the module is skipped.
+
+The "Weekly Scraper Tests" workflow runs it every Sunday in its own job
+(`bonfire_live_check`) and posts a separate "Bonfire live check" report to Discord,
+so it does not change the report for the other sites. That job goes direct too;
+the lines to send it through the proxy are in the workflow, commented out.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `BONFIRE_LIVE_PORTALS` | all | Check only these, e.g. `saanich,icbc` |
+| `BONFIRE_LIVE_PAGES_PER_PORTAL` | `2` | Tender pages to read per portal (`0` = all) |
+| `BONFIRE_LIVE_USE_PROXY` | off | `1` goes through the IPRoyal proxy like the scheduled job |
+
 
 For the proxy used, we setup a free google cloud platform and the following instructions
 

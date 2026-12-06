@@ -11,6 +11,8 @@ Selectors mirror:
   - lib/scr/scraper.py          (bid table with Title / Closing date + "Issue Date:", h1.page-title)
   - lib/canadabuys_scraper.py   (results table + detail field selectors)
 
+Bonfire needs a real browser, so its live checks are in test_live_bonfire.py.
+
 Run: pytest -m live
 """
 import os
