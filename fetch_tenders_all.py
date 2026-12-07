@@ -11,7 +11,6 @@ import re
 import json
 import shutil
 import contextlib
-from collections import deque
 from pathlib import Path
 # Pydoll Imports
 from pydoll.browser.chromium import Chrome
@@ -342,7 +341,7 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
         budget (ProxyBudget): saved tender details, the stop-on-failure rule and the traffic meter.
         session (BrowserSession): optional. When a portal answers three detail pages in a row
             with Cloudflare's check, the scrape moves to a new proxy session (a new exit IP)
-            through it and goes on with the same listing in the new tab.
+            through it and goes on with the same listing's next pages in the new tab.
     """
 
     global LOGIN_DISABLED
@@ -504,31 +503,9 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
 
 
             # --- 3. Scrape Detail Pages ---
-            # CSV row per listing index: a page tried again on a new proxy session keeps its place
-            project_data = {}
-            pending = deque(content_df.iterrows())
-            checked = []      # (index, row) answered with Cloudflare's check, not yet tried on a new session
-            retried = set()   # listing indexes already tried again on a new session
+            project_data = []
             portal_loads = 0  # detail pages loaded for this portal on the current proxy session
-            while True:
-                # The checked pages are tried once more on a new IP, after the pages not tried
-                # yet, so every tender gets one try before any gets a second
-                again = [item for item in checked if item[0] not in retried]
-                if ((pending or again) and session is not None and session.can_swap
-                        and budget.gate.wants_new_session(PORTAL)):
-                    # The last three pages were all Cloudflare's check: it is the exit IP that is
-                    # being checked. Go on through a new one instead of leaving the portal. The
-                    # listing and every row read so far stay in memory, so it is not loaded again.
-                    await session.swap(f"{PORTAL}: {budget.gate.checks_in_a_row[PORTAL]} bot checks in a row")
-                    budget.gate.new_session(PORTAL)
-                    tab = session.tab
-                    portal_loads = 0  # the new IP meets the page check again
-                    retried.update(index for index, _ in again)
-                    pending.extend(again)
-                    checked = []
-                if not pending:
-                    break
-                index, row = pending.popleft()
+            for index, row in content_df.iterrows():
                 action_link = row["Action Link"]
                 if action_link:
                     full_link = f"{BASE_URL}{action_link}"
@@ -538,16 +515,25 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                     if saved:
                         # Read on an earlier run: tender details do not change between runs.
                         budget.counts['reused'] += 1
-                        project_data[index] = tender_row(row, full_link, saved)
+                        project_data.append(tender_row(row, full_link, saved))
                         continue
+                    if session is not None and session.can_swap and budget.gate.wants_new_session(PORTAL):
+                        # The last three pages were all Cloudflare's check: it is the exit IP that is
+                        # being checked. Load this page through a new one instead of leaving the
+                        # portal. The listing and the rows read so far stay in memory, so the listing
+                        # is not loaded again. The checked pages are not loaded again either: every
+                        # page is loaded once per run, and the next run is their retry.
+                        await session.swap(f"{PORTAL}: {budget.gate.checks_in_a_row[PORTAL]} bot checks in a row")
+                        budget.gate.new_session(PORTAL)
+                        tab = session.tab
+                        portal_loads = 0  # the new IP meets the page check again
                     if not budget.gate.may_load(PORTAL):
                         # Three pages of this portal failed in a row. No more tries now: the next run is the retry.
                         budget.counts['skipped'] += 1
-                        project_data[index] = tender_row(row, full_link)
+                        project_data.append(tender_row(row, full_link))
                         continue
 
-                    again_note = " (again, on a new proxy session)" if index in retried else ""
-                    print(f"({index + 1}/{len(content_df)}) Navigating to detail page for {CITY_NAME}{again_note}: {full_link}")
+                    print(f"({index + 1}/{len(content_df)}) Navigating to detail page for {CITY_NAME}: {full_link}")
                     bytes_before_page = budget.meter.proxied_bytes
 
                     try:
@@ -582,8 +568,7 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                             budget.counts['bot_check'] += 1
                             budget.meter.add_to_bucket('bot check', bytes_before_page)
                             print(f"Bot check instead of the tender page for {CITY_NAME}: {full_link}")
-                            project_data[index] = tender_row(row, full_link)
-                            checked.append((index, row))
+                            project_data.append(tender_row(row, full_link))
                             await leave_page(tab)
                             continue
 
@@ -678,7 +663,7 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                             type_text, full_link, project_description,
                             open_date, close_date, days_left, contact_information
                         ]
-                        project_data[index] = page_data
+                        project_data.append(page_data)
                         # upload_tenders.py drops tenders without an open date, so a page
                         # without one gave nothing, whatever it was
                         budget.gate.record(PORTAL, got_tender=bool(open_date))
@@ -708,8 +693,7 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
             # --- 4. Save Final Data ---
             if project_data:
                 final_header_list = ['Status', 'Ref', 'Project', 'Type', "Link", 'Project Description', 'Open Date', 'Close Date', 'Days Left', 'Contact Information']
-                # in listing order: a row tried again kept the place it was first given
-                final_df = pd.DataFrame(list(project_data.values()), columns=final_header_list)
+                final_df = pd.DataFrame(project_data, columns=final_header_list)
                 
                 output_path = os.path.join(base_dir, f"{CSV_FILE_NAME}")
                 final_df.to_csv(output_path, index=False)
@@ -873,7 +857,8 @@ class BrowserSession:
       between two runs (keep_only_caches). The new IP shows no Cloudflare cookie issued
       to the old one, and Bonfire's scripts and styles are not downloaded again.
     - The scraper keeps the listing and everything it has read in memory, and goes on
-      in the new tab where it was: the listing is not loaded again.
+      in the new tab with the next page: the listing is not loaded again, and neither
+      are the checked pages (each page is loaded once per run).
 
     Without a proxy there is no IP to change, so it never swaps.
     """

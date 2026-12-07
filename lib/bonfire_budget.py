@@ -19,7 +19,7 @@ What this module does about it:
                              in a row; the next scheduled run is the retry.  When
                              all three were Cloudflare checks it asks for a new
                              proxy session (a new exit IP) instead, and the portal
-                             goes on where it was.  A portal that keeps failing is
+                             goes on with its next page.  A portal that keeps failing is
                              left alone (listing included) for a while, longer
                              each time.  It does not try to get past the check.
 3. ``DetailStore``           remembers the details of tenders that were read, so
@@ -166,14 +166,15 @@ class PageGate:
     was paid for and gave nothing.
 
     - ``page_limit`` failed pages in a row (three) and the portal is left alone
-      for the rest of the run.  A failed page is not loaded a second time in
+      for the rest of the run.  A failed page is never loaded a second time in
       the same run; the scraper runs several times a day, so the next run is
       the retry.
-    - Unless all of those pages were Cloudflare checks: the check is tied to the
-      exit IP, so ``wants_new_session`` asks for a new proxy session instead.
-      After ``new_session`` the portal starts counting again, and its checked
-      pages are tried once more on the new IP.  ``max_swaps`` new sessions per
-      run, at most ``max_swaps_per_portal`` of them for one portal; then the
+    - Unless all of those pages were Cloudflare checks and the portal has pages
+      left to load: the check is tied to the exit IP, so ``wants_new_session``
+      asks for a new proxy session instead.  After ``new_session`` the portal
+      starts counting again with its next page on the new IP; the checked pages
+      are not loaded again (each page once per run).  ``max_swaps`` new sessions
+      per run, at most ``max_swaps_per_portal`` of them for one portal; then the
       rule above applies.
     - After two runs in a row without a tender the portal rests: it is left
       alone, listing included, for ``cooldown_hours``, then is tried again.

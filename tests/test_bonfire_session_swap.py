@@ -3,9 +3,9 @@ Offline tests for the proxy session swap (no browser, no network, no real waitin
 
 A portal whose detail pages came back as Cloudflare's check three times in a row used
 to be left for the next run. The check is tied to the exit IP, so the scraper now moves
-to a new IPRoyal session (a new exit IP) and goes on with the same listing: the listing
-is not loaded again, the pages not tried yet come next, and the checked pages are tried
-once more at the end.
+to a new IPRoyal session (a new exit IP) and goes on with the same listing's next page.
+The listing is not loaded again, and each page is still loaded once per run: the
+checked pages wait for the next run, like any failed page.
 """
 import asyncio
 import json
@@ -16,7 +16,7 @@ import pytest
 import fetch_tenders_all as bonfire
 from lib.bonfire_budget import PageGate, ProxyBudget, TrafficMeter
 from tests.test_bonfire_budget import (
-    BASE_URL, BOT_CHECK_PAGE, TENDERS, FakeTab, detail_page, listing_page, portal_pages,
+    BASE_URL, BOT_CHECK_PAGE, TENDERS, FakeTab, portal_pages,
 )
 
 DETAIL = f"{BASE_URL}/opportunities/"
@@ -82,6 +82,12 @@ def run(tmp_path, monkeypatch):
 
 BOT_CHECKED = portal_pages(TENDERS, detail=BOT_CHECK_PAGE)
 CLEAN = portal_pages(TENDERS)
+NINE = [(n, f"RFP-{n}", "Dec 20th 2026, 2:00 PM MST", "14") for n in range(101, 110)]
+
+
+def each_page_once(session):
+    loads = [url for tab in session.tabs for url in tab.detail_loads]
+    return len(loads) == len(set(loads))
 
 
 # ------------------------------------------------------------------ the scraper
@@ -92,20 +98,29 @@ def test_three_bot_checks_in_a_row_move_the_portal_to_a_new_exit_ip(run, tmp_pat
 
     first, second = session.tabs
     assert first.navigations == [BASE_URL] + [url for n in (101, 102, 103) for url in (f"{DETAIL}{n}", "about:blank")]
-    # the listing is not loaded again: the new tab goes on with the tenders not tried yet,
-    # then tries the checked ones once more
-    assert second.navigations == links(104, 105, 106, 101, 102, 103)
+    # the listing is not loaded again, and neither are the checked pages: the new tab
+    # goes on with the next tender
+    assert second.navigations == links(104, 105, 106)
+    assert each_page_once(session)
     assert len(session.reasons) == 1 and "3 bot checks in a row" in session.reasons[0]
 
-    assert budget.counts["bot_check"] == 3 and budget.counts["loaded"] == 6 and budget.counts["skipped"] == 0
+    assert budget.counts["bot_check"] == 3 and budget.counts["loaded"] == 3 and budget.counts["skipped"] == 0
     assert list(rows["Link"]) == links(*range(101, 107))          # listing order, as before
-    assert set(rows["Open Date"]) == {"Dec 1st 2026, 9:00 AM MST"}
+    assert list(rows["Open Date"]) == [""] * 3 + ["Dec 1st 2026, 9:00 AM MST"] * 3
     assert dict(budget.gate.swaps) == {"saanich": 1}
 
     state = json.loads((tmp_path / "profile" / "bonfire_state.json").read_text(encoding="utf-8"))
-    assert state["portals"] == {} and len(state["details"]) == 6  # it gave tenders: nothing held against it
+    assert state["portals"] == {} and len(state["details"]) == 3  # it gave tenders: nothing held against it
     report = "\n".join(budget.report())
-    assert "New proxy sessions after 3 bot checks in a row: 1 (saanich x1, 6 tender page(s) read after)" in report
+    assert "New proxy sessions after 3 bot checks in a row: 1 (saanich x1, 3 tender page(s) read after)" in report
+
+
+def test_the_checked_pages_are_the_next_runs_retry(run):
+    run(FakeSession(BOT_CHECKED, CLEAN))
+    later = FakeSession(CLEAN)
+    budget, rows = run(later, now=4 * 3600)
+    assert later.tabs[0].detail_loads == links(101, 102, 103)     # 104-106 were read and saved
+    assert budget.counts["reused"] == 3 and "" not in set(rows["Open Date"])
 
 
 def test_the_new_exit_ip_waits_for_the_page_check_again(run):
@@ -123,21 +138,23 @@ def test_swap_halfway_through_a_listing_keeps_what_was_read(run):
     budget, rows = run(session)
 
     assert session.tabs[0].detail_loads == links(101, 102, 103, 104)
-    assert session.tabs[1].navigations == links(105, 106, 102, 103, 104)
-    assert budget.counts["loaded"] == 6 and budget.counts["bot_check"] == 3
+    assert session.tabs[1].navigations == links(105, 106)
+    assert budget.counts["loaded"] == 3 and budget.counts["bot_check"] == 3
     assert list(rows["Link"]) == links(*range(101, 107))
-    assert "" not in set(rows["Open Date"])
+    assert [date != "" for date in rows["Open Date"]] == [True, False, False, False, True, True]
 
 
 def test_a_portal_still_checked_on_the_new_ip_ends_as_before(run, capsys):
-    session = FakeSession(BOT_CHECKED, BOT_CHECKED)
+    checked = portal_pages(NINE, detail=BOT_CHECK_PAGE)
+    session = FakeSession(checked, checked)
     budget, rows = run(session)
 
     assert len(session.tabs) == 2                                 # one new IP per portal by default
-    assert session.tabs[1].detail_loads == links(104, 105, 106)   # three more tries, then it stops
+    assert session.tabs[1].detail_loads == links(104, 105, 106)   # three more pages, then it stops
+    assert each_page_once(session)
     assert budget.counts["bot_check"] == 6 and budget.counts["skipped"] == 3
     assert budget.counts["loaded"] == 0
-    assert len(rows) == 6 and set(rows["Open Date"]) == {""}
+    assert len(rows) == 9 and set(rows["Open Date"]) == {""}
     assert "no new proxy session (it had 1 new proxy session(s) already)" in capsys.readouterr().out
     assert budget.store.portals["saanich"]["empty_runs"] == 1     # an empty run, as before
     assert "saanich x1, 0 tender page(s) read after" in "\n".join(budget.report())
@@ -145,27 +162,26 @@ def test_a_portal_still_checked_on_the_new_ip_ends_as_before(run, capsys):
 
 def test_more_new_exit_ips_per_portal_can_be_allowed(run, monkeypatch):
     monkeypatch.setenv("BONFIRE_SESSION_SWAPS_PER_PORTAL", "2")
-    session = FakeSession(BOT_CHECKED, BOT_CHECKED, CLEAN)
+    checked = portal_pages(NINE, detail=BOT_CHECK_PAGE)
+    session = FakeSession(checked, checked, portal_pages(NINE))
     budget, rows = run(session)
 
     assert len(session.tabs) == 3
-    assert session.tabs[1].detail_loads == links(104, 105, 106)   # checked again: second new IP
-    # the third IP gets the pages checked on the first, then those checked on the second
-    assert session.tabs[2].detail_loads == links(101, 102, 103, 104, 105, 106)
-    assert budget.counts["loaded"] == 6 and budget.counts["skipped"] == 0
-    assert "" not in set(rows["Open Date"])
-    assert budget.gate.tenders_after_swap == {"saanich": 6}
+    assert session.tabs[1].detail_loads == links(104, 105, 106)   # checked too: a second new IP
+    assert session.tabs[2].detail_loads == links(107, 108, 109)
+    assert each_page_once(session)
+    assert budget.counts["loaded"] == 3 and budget.counts["skipped"] == 0
+    assert budget.gate.tenders_after_swap == {"saanich": 3}
 
 
-def test_no_new_exit_ip_when_the_portal_has_nothing_left_to_try(run, monkeypatch):
-    monkeypatch.setenv("BONFIRE_SESSION_SWAPS_PER_PORTAL", "2")
+def test_no_new_exit_ip_when_the_checks_were_on_the_last_pages(run):
     three = TENDERS[:3]
     session = FakeSession(portal_pages(three, detail=BOT_CHECK_PAGE))
     budget, _ = run(session)
-    # 101-103 checked, new IP, 101-103 checked again: each had its second try, so the
-    # second new IP the portal may still have is kept for the portals after it
-    assert len(session.tabs) == 2 and session.tabs[1].detail_loads == links(101, 102, 103)
-    assert budget.gate.swaps == {"saanich": 1}
+    # 101-103 checked and nothing left to load: a new IP would have nothing to do here,
+    # so the new session is kept for the portals after it
+    assert len(session.tabs) == 1 and session.reasons == []
+    assert budget.gate.swaps == {}
 
 
 def test_new_exit_ips_per_run_are_limited(run, monkeypatch):
@@ -176,7 +192,7 @@ def test_new_exit_ips_per_run_are_limited(run, monkeypatch):
     assert len(session.tabs) == 2                                 # saanich used the only one
     assert budget.gate.swaps == {"saanich": 1}
     assert session.tabs[1].navigations.count(BASE_URL) == 1       # uvic's listing, in saanich's new tab
-    assert budget.counts["skipped"] == 3 + 3
+    assert budget.counts["skipped"] == 0 + 3                      # saanich ran out of pages; uvic stopped
 
 
 def test_swaps_can_be_switched_off(run, monkeypatch):
@@ -231,9 +247,9 @@ def test_tenders_read_on_an_earlier_run_are_not_loaded_on_the_new_ip(run):
 
     assert session.tabs[0].navigations[0] == BASE_URL
     assert session.tabs[0].detail_loads == links(201, 202, 203)
-    assert session.tabs[1].navigations == links(204, 205, 201, 202, 203)
-    assert budget.counts["reused"] == 6 and budget.counts["loaded"] == 5
-    assert len(rows) == 11 and "" not in set(rows["Open Date"])
+    assert session.tabs[1].navigations == links(204, 205)
+    assert budget.counts["reused"] == 6 and budget.counts["loaded"] == 2
+    assert len(rows) == 11 and list(rows["Open Date"]).count("") == 3     # 201-203: the next run
 
 
 def test_a_lost_browser_ends_the_run_instead_of_being_swallowed(run):

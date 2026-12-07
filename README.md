@@ -88,11 +88,10 @@ What the scraper does now (`lib/bonfire_budget.py`):
   cache). A later run takes close date and days left from the listing, which it
   loads anyway, and does not open the detail page again.
 - **Stops a portal after three failed pages.** A detail page fails when it is a
-  bot check, does not load, or has no open date. A failed page is not loaded a
-  second time in the same run (except once on a new proxy session, below), and
-  after three failed pages in a row the portal is left alone for the rest of the
-  run. The next scheduled run is the retry, and
-  it picks up where this one stopped. A portal that gives no tender on two runs
+  bot check, does not load, or has no open date. A failed page is never loaded a
+  second time in the same run, and after three failed pages in a row the portal
+  is left alone for the rest of the run (or moves to a new proxy session, below).
+  The next scheduled run is the retry, and it picks up where this one stopped. A portal that gives no tender on two runs
   in a row rests for 12 hours: its listing is not loaded either, because nothing
   from it can be uploaded. After the rest it is tried again, and each further
   failed run doubles the rest (24 h, then 48 h at most). It does not try to get
@@ -102,9 +101,11 @@ What the scraper does now (`lib/bonfire_budget.py`):
 - **Swaps the proxy session after three bot checks in a row.** When all three of
   those failed pages were Cloudflare's check, the portal is not left alone: the
   check is tied to the exit IP, so the scraper moves to a new IPRoyal session id
-  (a new exit IP) and goes on where it was. The listing and the rows read so far
-  stay in memory, so the listing is not loaded again. The portal's pages not tried
-  yet come next, then each checked page is tried once more. Chrome is restarted on
+  (a new exit IP) and goes on with the portal's next page. The listing and the rows
+  read so far stay in memory, so the listing is not loaded again. Each page is still
+  loaded once per run: the checked pages are not loaded again on the new IP, they
+  wait for the next run like any failed page. So there is no swap when the checks
+  were on a portal's last pages: nothing would be left to load. Chrome is restarted on
   the same profile for this, because a running Chrome keeps the old proxy login
   (and its connections to the proxy) and would never send the new session id.
   Between the two sessions the profile is reduced to its caches, as between runs,
