@@ -16,10 +16,12 @@ What this module does about it:
 
 1. ``looks_like_bot_check``  recognises the check page.
 2. ``PageGate``              ends a portal's run after three failed detail pages
-                             in a row; the next scheduled run is the retry.  A
-                             portal that keeps failing is left alone (listing
-                             included) for a while, longer each time.  It does
-                             not try to get past the check.
+                             in a row; the next scheduled run is the retry.  When
+                             all three were Cloudflare checks it asks for a new
+                             proxy session (a new exit IP) instead, and the portal
+                             goes on where it was.  A portal that keeps failing is
+                             left alone (listing included) for a while, longer
+                             each time.  It does not try to get past the check.
 3. ``DetailStore``           remembers the details of tenders that were read, so
                              later runs do not load the same detail page again.
 4. ``TrafficMeter``          adds up what the browser downloaded per host, so
@@ -34,6 +36,12 @@ Environment (all optional):
                                 runs in a row is left alone (default 12); the
                                 wait doubles each time it is still so
   BONFIRE_COOLDOWN_MAX_HOURS    the longest such wait (default 48)
+  BONFIRE_SESSION_SWAPS         new proxy sessions (exit IPs) per run when a
+                                portal's detail pages are Cloudflare-checked
+                                three times in a row (default 3, 0 = never: the
+                                portal's run ends, as before)
+  BONFIRE_SESSION_SWAPS_PER_PORTAL  of those, how many one portal may use
+                                (default 1)
   BONFIRE_REUSE_DETAILS         set to 0 to load every detail page every run
 """
 import fnmatch
@@ -158,30 +166,43 @@ class PageGate:
     was paid for and gave nothing.
 
     - ``page_limit`` failed pages in a row (three) and the portal is left alone
-      for the rest of the run.  A failed page is never loaded a second time in
+      for the rest of the run.  A failed page is not loaded a second time in
       the same run; the scraper runs several times a day, so the next run is
       the retry.
+    - Unless all of those pages were Cloudflare checks: the check is tied to the
+      exit IP, so ``wants_new_session`` asks for a new proxy session instead.
+      After ``new_session`` the portal starts counting again, and its checked
+      pages are tried once more on the new IP.  ``max_swaps`` new sessions per
+      run, at most ``max_swaps_per_portal`` of them for one portal; then the
+      rule above applies.
     - After two runs in a row without a tender the portal rests: it is left
       alone, listing included, for ``cooldown_hours``, then is tried again.
       Each time it still gives no tender the rest doubles, up to
       ``max_cooldown_hours``.
     - ``page_limit=0`` switches all of this off: every page is loaded, as
-      before.
+      before, and the session is never swapped.
 
     ``portals`` is the dict kept in the state file:
     ``{portal: {"empty_runs": int, "last_empty_at": epoch seconds}}``.
     """
 
-    def __init__(self, portals=None, page_limit=3, cooldown_hours=12, max_cooldown_hours=48, now=None):
+    def __init__(self, portals=None, page_limit=3, cooldown_hours=12, max_cooldown_hours=48, now=None,
+                 max_swaps=3, max_swaps_per_portal=1):
         self.portals = portals if portals is not None else {}
         self.page_limit = max(0, page_limit)
         self.cooldown_seconds = max(0, cooldown_hours) * 3600
         self.max_cooldown_seconds = max(self.cooldown_seconds, max_cooldown_hours * 3600)
+        self.max_swaps = max(0, max_swaps)
+        self.max_swaps_per_portal = max(0, max_swaps_per_portal)
         self.now = time.time() if now is None else now
         self.failed_in_a_row = Counter()
+        self.checks_in_a_row = Counter()  # Cloudflare checks in a row, per portal
         self.tenders = Counter()  # pages that gave a tender in this run, per portal
         self.empty = Counter()    # pages that failed in this run, per portal
+        self.swaps = Counter()    # new proxy sessions started for a portal in this run
+        self.tenders_after_swap = Counter()  # tender pages read on a portal after its first swap
         self.announced = set()
+        self.announced_no_swap = set()
 
     @classmethod
     def from_env(cls, portals=None, now=None):
@@ -191,6 +212,8 @@ class PageGate:
             cooldown_hours=env_int("BONFIRE_COOLDOWN_HOURS", 12),
             max_cooldown_hours=env_int("BONFIRE_COOLDOWN_MAX_HOURS", 48),
             now=now,
+            max_swaps=env_int("BONFIRE_SESSION_SWAPS", 3),
+            max_swaps_per_portal=env_int("BONFIRE_SESSION_SWAPS_PER_PORTAL", 1),
         )
 
     def _history(self, portal):
@@ -234,13 +257,46 @@ class PageGate:
             print(f"[bonfire] {portal}: not loading more detail pages ({reason})")
         return False
 
-    def record(self, portal, got_tender):
+    def record(self, portal, got_tender, bot_check=False):
+        """One detail page: it gave a tender, or it failed (``bot_check``: it was Cloudflare's check)."""
         if got_tender:
             self.tenders[portal] += 1
             self.failed_in_a_row[portal] = 0
+            self.checks_in_a_row[portal] = 0
+            if self.swaps[portal]:
+                self.tenders_after_swap[portal] += 1
         else:
             self.empty[portal] += 1
             self.failed_in_a_row[portal] += 1
+            self.checks_in_a_row[portal] = self.checks_in_a_row[portal] + 1 if bot_check else 0
+
+    def wants_new_session(self, portal):
+        """
+        True when the portal's last ``page_limit`` detail pages were all Cloudflare checks
+        and a new proxy session may still be started for it.  Pages that failed in another
+        way (did not load, no open date) say nothing about the exit IP, so they never
+        ask for one.
+        """
+        if not self.page_limit or self.checks_in_a_row[portal] < self.page_limit:
+            return False
+        if sum(self.swaps.values()) >= self.max_swaps:
+            reason = f"all {self.max_swaps} new proxy session(s) of this run are used"
+        elif self.swaps[portal] >= self.max_swaps_per_portal:
+            reason = f"it had {self.swaps[portal]} new proxy session(s) already"
+        else:
+            return True
+        if portal not in self.announced_no_swap:
+            self.announced_no_swap.add(portal)
+            print(f"[bonfire] {portal}: {self.checks_in_a_row[portal]} bot checks in a row, "
+                  f"no new proxy session ({reason})")
+        return False
+
+    def new_session(self, portal):
+        """A new exit IP for ``portal``: the failures so far were the old IP's, so start counting again."""
+        self.swaps[portal] += 1
+        self.failed_in_a_row[portal] = 0
+        self.checks_in_a_row[portal] = 0
+        self.announced.discard(portal)
 
     def finish(self):
         """Carry what happened in this run over to the next one."""
@@ -337,6 +393,11 @@ class TrafficMeter:
         except Exception:
             pass
 
+    def new_browser(self):
+        """The browser was started again: drop requests the old one left unfinished (ids start over)."""
+        self._host_of.clear()
+        self._from_cache.clear()
+
     def count_request(self, url):
         """One request seen by the browser-wide handler (this one includes other-site frames)."""
         try:
@@ -406,6 +467,12 @@ class ProxyBudget:
             f"{counts['no_tender']} without a tender or failed, "
             f"{counts['reused']} reused from earlier runs, {counts['skipped']} not loaded",
         ]
+        gate = self.gate
+        if gate.swaps:
+            lines.append(f"New proxy sessions after {gate.page_limit} bot checks in a row: "
+                         f"{sum(gate.swaps.values())} (" + ", ".join(
+                             f"{portal} x{count}, {gate.tenders_after_swap[portal]} tender page(s) read after"
+                             for portal, count in sorted(gate.swaps.items())) + ")")
         waiting = sorted(portal for portal, history in self.store.portals.items()
                          if isinstance(history, dict) and history.get("empty_runs"))
         if waiting:

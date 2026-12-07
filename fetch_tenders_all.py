@@ -10,6 +10,8 @@ import traceback
 import re
 import json
 import shutil
+import contextlib
+from collections import deque
 from pathlib import Path
 # Pydoll Imports
 from pydoll.browser.chromium import Chrome
@@ -77,10 +79,10 @@ def keep_only_caches(profile_dir=None):
     return removed
 
 
-def ensure_profile_dir():
+def ensure_profile_dir(profile_dir=None):
     """Create the browser profile folder with placeholder Preferences files (was done at import)."""
     # 1. Locate the expected Profile directory paths
-    default_profile_dir = BUNDLE_DIR / "Default"
+    default_profile_dir = Path(profile_dir or BUNDLE_DIR) / "Default"
 
     # 2. Force create the folder tree if it doesn't exist
     default_profile_dir.mkdir(parents=True, exist_ok=True)
@@ -329,15 +331,18 @@ async def leave_page(tab: Tab):
         print(f"Could not leave the page: {e}")
 
 
-async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None):
+async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None, session=None):
     """
     Asynchronously navigates to a URL using a given Camoufox browser instance,
     retrieves the inner HTML, and scrapes tender data.
 
     Args:
-        browser (AsyncCamoufox): The persistent AsyncCamoufox browser instance.
+        tab (Tab): the browser tab to scrape in.
         config (dict): A dictionary containing 'base_url', 'csv_file_name', and 'city_name'.
         budget (ProxyBudget): saved tender details, the stop-on-failure rule and the traffic meter.
+        session (BrowserSession): optional. When a portal answers three detail pages in a row
+            with Cloudflare's check, the scrape moves to a new proxy session (a new exit IP)
+            through it and goes on with the same listing in the new tab.
     """
 
     global LOGIN_DISABLED
@@ -499,9 +504,31 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
 
 
             # --- 3. Scrape Detail Pages ---
-            project_data = []
-            portal_loads = 0  # detail pages loaded for this portal in this run
-            for index, row in content_df.iterrows():
+            # CSV row per listing index: a page tried again on a new proxy session keeps its place
+            project_data = {}
+            pending = deque(content_df.iterrows())
+            checked = []      # (index, row) answered with Cloudflare's check, not yet tried on a new session
+            retried = set()   # listing indexes already tried again on a new session
+            portal_loads = 0  # detail pages loaded for this portal on the current proxy session
+            while True:
+                # The checked pages are tried once more on a new IP, after the pages not tried
+                # yet, so every tender gets one try before any gets a second
+                again = [item for item in checked if item[0] not in retried]
+                if ((pending or again) and session is not None and session.can_swap
+                        and budget.gate.wants_new_session(PORTAL)):
+                    # The last three pages were all Cloudflare's check: it is the exit IP that is
+                    # being checked. Go on through a new one instead of leaving the portal. The
+                    # listing and every row read so far stay in memory, so it is not loaded again.
+                    await session.swap(f"{PORTAL}: {budget.gate.checks_in_a_row[PORTAL]} bot checks in a row")
+                    budget.gate.new_session(PORTAL)
+                    tab = session.tab
+                    portal_loads = 0  # the new IP meets the page check again
+                    retried.update(index for index, _ in again)
+                    pending.extend(again)
+                    checked = []
+                if not pending:
+                    break
+                index, row = pending.popleft()
                 action_link = row["Action Link"]
                 if action_link:
                     full_link = f"{BASE_URL}{action_link}"
@@ -511,15 +538,16 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                     if saved:
                         # Read on an earlier run: tender details do not change between runs.
                         budget.counts['reused'] += 1
-                        project_data.append(tender_row(row, full_link, saved))
+                        project_data[index] = tender_row(row, full_link, saved)
                         continue
                     if not budget.gate.may_load(PORTAL):
                         # Three pages of this portal failed in a row. No more tries now: the next run is the retry.
                         budget.counts['skipped'] += 1
-                        project_data.append(tender_row(row, full_link))
+                        project_data[index] = tender_row(row, full_link)
                         continue
 
-                    print(f"({index + 1}/{len(content_df)}) Navigating to detail page for {CITY_NAME}: {full_link}")
+                    again_note = " (again, on a new proxy session)" if index in retried else ""
+                    print(f"({index + 1}/{len(content_df)}) Navigating to detail page for {CITY_NAME}{again_note}: {full_link}")
                     bytes_before_page = budget.meter.proxied_bytes
 
                     try:
@@ -548,12 +576,14 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                         await tab.take_screenshot(path=screenshot_path)
 
                         if looks_like_bot_check(new_page_source):
-                            # Not a tender page. Do not parse it; three in a row end this portal's run.
-                            budget.gate.record(PORTAL, got_tender=False)
+                            # Not a tender page. Do not parse it. Three in a row move the scrape
+                            # to a new proxy session, or end this portal's run when none is left.
+                            budget.gate.record(PORTAL, got_tender=False, bot_check=True)
                             budget.counts['bot_check'] += 1
                             budget.meter.add_to_bucket('bot check', bytes_before_page)
                             print(f"Bot check instead of the tender page for {CITY_NAME}: {full_link}")
-                            project_data.append(tender_row(row, full_link))
+                            project_data[index] = tender_row(row, full_link)
+                            checked.append((index, row))
                             await leave_page(tab)
                             continue
 
@@ -648,7 +678,7 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                             type_text, full_link, project_description,
                             open_date, close_date, days_left, contact_information
                         ]
-                        project_data.append(page_data)
+                        project_data[index] = page_data
                         # upload_tenders.py drops tenders without an open date, so a page
                         # without one gave nothing, whatever it was
                         budget.gate.record(PORTAL, got_tender=bool(open_date))
@@ -678,7 +708,8 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
             # --- 4. Save Final Data ---
             if project_data:
                 final_header_list = ['Status', 'Ref', 'Project', 'Type', "Link", 'Project Description', 'Open Date', 'Close Date', 'Days Left', 'Contact Information']
-                final_df = pd.DataFrame(project_data, columns=final_header_list)
+                # in listing order: a row tried again kept the place it was first given
+                final_df = pd.DataFrame(list(project_data.values()), columns=final_header_list)
                 
                 output_path = os.path.join(base_dir, f"{CSV_FILE_NAME}")
                 final_df.to_csv(output_path, index=False)
@@ -687,9 +718,13 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
             else:
                 print(f"No project detail data was collected for {CITY_NAME}.")
             
+        except BrowserLost:
+            raise
         except Exception as e:
             print(f"Error during main scraping process for {CITY_NAME}: {e}")
 
+    except BrowserLost:
+        raise  # no browser to go on with: main() ends the run
     except Exception as e:
         print(f"An error occurred during browser operation for {CITY_NAME}: {e}")
     finally:
@@ -814,6 +849,127 @@ async def start_traffic_meter(tab, meter):
         print(f"Traffic meter not started: {e}")
 
 
+def iproyal_password(password, session_id):
+    """IPRoyal reads the targeting options from the password: a Canadian IP, kept for 30 minutes per session id."""
+    return f"{password}_country-ca_session-{session_id}_lifetime-30m_streaming-1"
+
+
+class BrowserLost(Exception):
+    """Chrome did not start again after a proxy session swap; the run cannot go on."""
+
+
+class BrowserSession:
+    """
+    The Chrome the scrape runs in, and the IPRoyal session (exit IP) it goes out through.
+
+    IPRoyal gives every session id in the password its own exit IP, and Cloudflare's
+    check is tied to that IP. When a portal answers three detail pages in a row with the
+    check, swap() moves the scrape to a new session id, so a new IP:
+
+    - Chrome is closed and started again. Chrome keeps the proxy login, and its open
+      connections to the proxy, for as long as it runs, so a running Chrome would never
+      send the new password.
+    - The profile keeps its caches and loses its cookies and site storage, exactly as
+      between two runs (keep_only_caches). The new IP shows no Cloudflare cookie issued
+      to the old one, and Bonfire's scripts and styles are not downloaded again.
+    - The scraper keeps the listing and everything it has read in memory, and goes on
+      in the new tab where it was: the listing is not loaded again.
+
+    Without a proxy there is no IP to change, so it never swaps.
+    """
+
+    def __init__(self, profile_dir, proxy_username=None, proxy_password=None, meter=None):
+        self.profile_dir = Path(profile_dir)
+        self.proxy_username = proxy_username
+        self.proxy_password = proxy_password
+        self.meter = meter
+        self.browser = None
+        self.tab = None
+        self.session_id = None
+        self.sessions_started = 0
+        self._exit_stack = None
+
+    @property
+    def can_swap(self):
+        return bool(self.proxy_username and self.proxy_password)
+
+    def _new_session_id(self):
+        while True:
+            session_id = generate_session_id()
+            if session_id != self.session_id:
+                return session_id
+
+    async def start(self):
+        """Start Chrome on the saved profile, through a new proxy session when a proxy is set. Returns the tab."""
+        proxy_server = None
+        if self.can_swap:
+            self.session_id = self._new_session_id()
+            # No credentials in the URL: enable_proxy_auth() answers the login prompt instead
+            proxy_server = f'http://{PROXY_HOST}'
+        options = build_browser_options(self.profile_dir.resolve().as_posix(), proxy_server)
+        stack, browser = contextlib.AsyncExitStack(), None
+        try:
+            # entered like "async with Chrome(...)", so close() shuts it down the same way
+            browser = await stack.enter_async_context(Chrome(options=options))
+            tab = await browser.start()
+            if proxy_server:
+                await enable_proxy_auth(browser, self.proxy_username,
+                                        iproyal_password(self.proxy_password, self.session_id), self.meter)
+            if self.meter is not None:
+                await start_traffic_meter(tab, self.meter)
+        except BaseException:
+            await self._shut_down(stack, browser)
+            raise
+        self._exit_stack, self.browser, self.tab = stack, browser, tab
+        self.sessions_started += 1
+        if proxy_server and self.sessions_started > 1:
+            print(f"[bonfire] proxy session {self.sessions_started} started (new exit IP)")
+        return tab
+
+    @staticmethod
+    async def _shut_down(stack, browser):
+        try:
+            await stack.aclose()
+        except Exception as e:
+            print(f"Could not close the browser cleanly: {e}")
+            # pydoll restores the Preferences file before it stops Chrome; when that fails,
+            # stop it here, or a swap would start the next Chrome on a profile still in use
+            if browser is not None:
+                with contextlib.suppress(Exception):
+                    await browser.stop()
+
+    async def close(self):
+        """Shut Chrome down. Never raises: what was read must still be saved."""
+        stack, browser = self._exit_stack, self.browser
+        self._exit_stack, self.browser, self.tab = None, None, None
+        if stack is not None:
+            await self._shut_down(stack, browser)
+
+    async def swap(self, reason):
+        """Go on through a new proxy session (a new exit IP). Raises BrowserLost if Chrome does not come back."""
+        if not self.can_swap:
+            return False
+        print(f"[bonfire] {reason}: starting a new proxy session")
+        await self.close()
+        # Between two sessions as between two runs: caches stay, cookies and site storage go
+        keep_only_caches(self.profile_dir)
+        ensure_profile_dir(self.profile_dir)
+        if self.meter is not None:
+            self.meter.new_browser()
+        await asyncio.sleep(random.uniform(2, 4))
+        try:
+            await self.start()
+        except Exception as first:
+            print(f"Chrome did not start on the new proxy session ({first}); trying once more")
+            await asyncio.sleep(5)
+            try:
+                await self.start()
+            except Exception as e:
+                raise BrowserLost(f"Chrome did not start again after a proxy session swap: {e}") from e
+        await asyncio.sleep(random.uniform(3, 5))
+        return True
+
+
 def print_run_report(budget):
     """Print what the run loaded and downloaded; also shown on the GitHub Actions run page."""
     lines = budget.report()
@@ -860,74 +1016,63 @@ async def main():
 
     tender_configs = TENDER_CONFIGS
 
-    proxy_server = None
     proxy_username = os.getenv('IPROYAL_USERNAME')
     proxy_password = os.getenv('IPROYAL_PASSWORD')
-    if proxy_username and proxy_password:
-        # IPRoyal reads the targeting options from the password
-        proxy_password = (
-            f"{proxy_password}"
-            f"_country-ca"
-            f"_session-{generate_session_id()}"
-            f"_lifetime-30m_streaming-1"
-        )
-        # No credentials in the URL: enable_proxy_auth() answers the login prompt instead
-        proxy_server = f'http://{PROXY_HOST}'
+    uses_proxy = bool(proxy_username and proxy_password)
+    if uses_proxy:
         print(f"Using proxy {PROXY_HOST} for Bonfire/Cloudflare only; bypassing: {', '.join(PROXY_BYPASS_HOSTS)}")
     else:
         print("No proxy used")
 
-    options = build_browser_options(BUNDLE_DIR.resolve().as_posix(), proxy_server)
-
     # Saved tender details, the stop-on-failure rule and the traffic meter (lib/bonfire_budget.py)
-    budget = ProxyBudget(STATE_FILE, bypass_patterns=PROXY_BYPASS_HOSTS, uses_proxy=bool(proxy_server))
+    budget = ProxyBudget(STATE_FILE, bypass_patterns=PROXY_BYPASS_HOSTS, uses_proxy=uses_proxy)
+    # Chrome and the proxy session; swapped for a new exit IP when a portal keeps being bot-checked
+    session = BrowserSession(BUNDLE_DIR, proxy_username, proxy_password, budget.meter)
 
     print("--- Initializing Pydoll Browser ---")
     has_errors = False
     try:
-        async with Chrome(options=options) as browser:
-            tab = await browser.start()
-            if proxy_server:
-                await enable_proxy_auth(browser, proxy_username, proxy_password, budget.meter)
-            await start_traffic_meter(tab, budget.meter)
-            # --- START HIGH PERFORMANCE IMAGE BLOCKING ---
-            # blocked_count = 0
-            
-            # async def block_resource(event: RequestPausedEvent):
-            #     nonlocal blocked_count
-            #     request_id = event['params']['requestId']
-            #     url = event['params']['request']['url']
-            #     blocked_count += 1
-            #     print(f"🚫 Blocked Image ({blocked_count}): {url[:60]}")
-            #     # Instantly drop image requests at client side
-            #     await tab.fail_request(request_id, ErrorReason.BLOCKED_BY_CLIENT)
+        await session.start()
+        # --- START HIGH PERFORMANCE IMAGE BLOCKING ---
+        # blocked_count = 0
+        
+        # async def block_resource(event: RequestPausedEvent):
+        #     nonlocal blocked_count
+        #     request_id = event['params']['requestId']
+        #     url = event['params']['request']['url']
+        #     blocked_count += 1
+        #     print(f"🚫 Blocked Image ({blocked_count}): {url[:60]}")
+        #     # Instantly drop image requests at client side
+        #     await tab.fail_request(request_id, ErrorReason.BLOCKED_BY_CLIENT)
 
-            # # Only intercept 'Image' resource types to maximize network speed
-            # await tab.enable_fetch_events(resource_type='Image')
-            # await tab.on(FetchEvent.REQUEST_PAUSED, block_resource)
-            # --- END HIGH PERFORMANCE IMAGE BLOCKING ---
-            await asyncio.sleep(5)
-            # visit google.com and then youtube.com after 10 seconds
-            for config_item in tender_configs:
-                base_url = os.getenv(config_item['base_url_env_key'])
-                if not base_url:
-                    print(f"Skipping {config_item['city_name']} - No URL found.")
-                    continue
-                
-                current_config = {
-                    "base_url": base_url,
-                    "csv_file_name": config_item['csv_file_name'],
-                    "city_name": config_item['city_name']
-                }
-                
-                await fetch_single_tender(tab, current_config, budget)
-                # Short rest between different portals
-                await asyncio.sleep(random.uniform(2, 5))
+        # # Only intercept 'Image' resource types to maximize network speed
+        # await tab.enable_fetch_events(resource_type='Image')
+        # await tab.on(FetchEvent.REQUEST_PAUSED, block_resource)
+        # --- END HIGH PERFORMANCE IMAGE BLOCKING ---
+        await asyncio.sleep(5)
+        # visit google.com and then youtube.com after 10 seconds
+        for config_item in tender_configs:
+            base_url = os.getenv(config_item['base_url_env_key'])
+            if not base_url:
+                print(f"Skipping {config_item['city_name']} - No URL found.")
+                continue
+            
+            current_config = {
+                "base_url": base_url,
+                "csv_file_name": config_item['csv_file_name'],
+                "city_name": config_item['city_name']
+            }
+            
+            # session.tab: a swap on an earlier portal replaced the tab
+            await fetch_single_tender(session.tab, current_config, budget, session=session)
+            # Short rest between different portals
+            await asyncio.sleep(random.uniform(2, 5))
 
     except Exception as e:
         has_errors = True
         print(f"An error occurred during browser initialization or main loop: {e}")
     finally:
+        await session.close()
         # Keep what was learned even when the run stops early, then say where the data went
         budget.finish()
         print_run_report(budget)
