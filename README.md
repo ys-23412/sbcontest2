@@ -90,31 +90,49 @@ What the scraper does now (`lib/bonfire_budget.py`):
 - **Stops a portal after three failed pages.** A detail page fails when it is a
   bot check, does not load, or has no open date. A failed page is never loaded a
   second time in the same run, and after three failed pages in a row the portal
-  is left alone for the rest of the run. The next scheduled run is the retry, and
-  it picks up where this one stopped. A portal that gives no tender on two runs
+  is left alone for the rest of the run (or moves to a new proxy session, below).
+  The next scheduled run is the retry, and it picks up where this one stopped. A portal that gives no tender on two runs
   in a row rests for 12 hours: its listing is not loaded either, because nothing
   from it can be uploaded. After the rest it is tried again, and each further
   failed run doubles the rest (24 h, then 48 h at most). It does not try to get
   past the check. Note that `upload_tenders.py` only takes tenders opened since
   the last successful run, so a tender whose page was put off to the next run can
   miss its upload; skipped portals are left to the manual check.
+- **Swaps the proxy session after three bot checks in a row.** When all three of
+  those failed pages were Cloudflare's check, the portal is not left alone: the
+  check is tied to the exit IP, so the scraper moves to a new IPRoyal session id
+  (a new exit IP) and goes on with the portal's next page. The listing and the rows
+  read so far stay in memory, so the listing is not loaded again. Each page is still
+  loaded once per run: the checked pages are not loaded again on the new IP, they
+  wait for the next run like any failed page. So there is no swap when the checks
+  were on a portal's last pages: nothing would be left to load. Chrome is restarted on
+  the same profile for this, because a running Chrome keeps the old proxy login
+  (and its connections to the proxy) and would never send the new session id.
+  Between the two sessions the profile is reduced to its caches, as between runs,
+  so the new IP shows no cookie issued to the old one. A portal gets one new
+  session per run and a run three in all; after that the rule above applies.
+  Failed loads and pages without an open date never swap: they say nothing about
+  the IP. Without IPRoyal there is no IP to change, so nothing is swapped.
 - **Keeps only the caches of the browser profile.** Cookies and site storage are
   the part of a profile a website sees. Every run leaves through a different proxy
   address, so the saved profile showed Cloudflare cookies issued to another
   address. Only `Default/Cache` and `Default/Code Cache` are kept now.
 - **Reports the traffic.** Each run prints a "Proxy usage report" (also on the run's
-  summary page): pages read, bot-checked, reused and skipped, and megabytes per
-  host. Frames from other sites (Cloudflare's widget) are counted as requests but
+  summary page): pages read, bot-checked, reused and skipped, the new proxy
+  sessions and how many tender pages each portal gave after its swap, and
+  megabytes per host. Frames from other sites (Cloudflare's widget) are counted as requests but
   not measured, so read the megabytes as a lower bound. Nothing is capped: the
   report only shows what was used.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `BONFIRE_FAILED_PAGE_LIMIT` | `3` | Failed detail pages in a row before a portal is left alone for the run (`0` = never stop and never rest a portal, as before) |
+| `BONFIRE_FAILED_PAGE_LIMIT` | `3` | Failed detail pages in a row before a portal is left alone for the run, or moves to a new proxy session when all were bot checks (`0` = never stop, rest or swap, as before) |
 | `BONFIRE_COOLDOWN_HOURS` | `12` | How long a portal that gave no tender on two runs in a row rests; doubles each time it is still so |
 | `BONFIRE_COOLDOWN_MAX_HOURS` | `48` | The longest such rest |
 | `BONFIRE_REUSE_DETAILS` | on | `0` loads every detail page on every run, as before |
 | `BONFIRE_KEEP_PROFILE` | off | `1` keeps the whole browser profile between runs, as before |
+| `BONFIRE_SESSION_SWAPS` | `3` | New proxy sessions (exit IPs) per run after three bot checks in a row (`0` = never: the portal is left alone, as before) |
+| `BONFIRE_SESSION_SWAPS_PER_PORTAL` | `1` | How many of those one portal may use |
 
 ### Bonfire live check
 

@@ -90,12 +90,12 @@ def run(tmp_path_factory):
 
     scrape_portal = bonfire.fetch_single_tender
 
-    async def watched(tab, config, budget):
+    async def watched(tab, config, budget, **kwargs):
         listing_file = out_dir / f"{config['city_name']}_bonfire.html"
         listing_file.unlink(missing_ok=True)                      # three portals share a city name
         before = Counter(budget.counts)
         try:
-            await scrape_portal(tab, config, budget)
+            await scrape_portal(tab, config, budget, **kwargs)
         finally:
             portals[portal_name(config)] = {
                 "counts": Counter(budget.counts) - before,
@@ -173,7 +173,11 @@ def test_bonfire_tender_pages(run, portal):
 
 
 def test_bonfire_moves_on_after_three_failed_pages(run):
-    """Three failed tender pages in a row and the scraper leaves the portal for this run."""
+    """
+    Three failed tender pages in a row and the scraper leaves the portal for this run.
+    When all three were bot checks it first goes on through a new proxy session (only
+    with BONFIRE_LIVE_USE_PROXY=1), and each new session allows three more.
+    """
     budget = run["budget"]
     assert budget is not None and run["portals"], f"Bonfire: the scraper did not run ({run['error']})"
     limit = budget.gate.page_limit
@@ -181,8 +185,10 @@ def test_bonfire_moves_on_after_three_failed_pages(run):
         pytest.skip("BONFIRE_FAILED_PAGE_LIMIT=0: the scraper is set never to stop")
     failed = {portal: outcome["counts"]["bot_check"] + outcome["counts"]["no_tender"]
               for portal, outcome in run["portals"].items() if not outcome["counts"]["loaded"]}
-    over = {portal: count for portal, count in failed.items() if count > limit}
-    assert not over, f"Bonfire: more than {limit} failed pages were loaded on {over}"
+    over = {portal: count for portal, count in failed.items()
+            if count > limit * (1 + budget.gate.swaps[portal])}
+    assert not over, f"Bonfire: more than {limit} failed pages per proxy session were loaded on {over}"
+    assert sum(budget.gate.swaps.values()) <= budget.gate.max_swaps
     assert all(count <= limit for count in budget.gate.failed_in_a_row.values())
 
 
