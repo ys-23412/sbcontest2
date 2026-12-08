@@ -2,9 +2,9 @@
 Offline tests for the Bonfire proxy savings (no browser, no network, no real waiting).
 
 The scraper used to load every tender's detail page on every run, through the paid
-proxy, and kept going when a portal answered every page with Cloudflare's bot check.
-It now reuses details it has already read, ends a portal's run after three failed
-detail pages in a row, and reports where the data went.
+proxy, and stopped a portal after three failed pages. It now keeps one entry per
+normalised URL in a committed JSON db: a URL that was read is skipped for 60 days,
+a failed one waits before its next try, and failures never end a portal's run.
 """
 import asyncio
 import json
@@ -14,7 +14,7 @@ import pytest
 
 import fetch_tenders_all as bonfire
 from lib.bonfire_budget import (
-    DetailStore, PageGate, ProxyBudget, TrafficMeter, env_int, looks_like_bot_check,
+    UrlStore, ProxyBudget, TrafficMeter, env_int, looks_like_bot_check, normalize_url,
 )
 
 BASE_URL = "https://portal.example"
@@ -109,15 +109,15 @@ class FakeTab:
 def run(tmp_path, monkeypatch):
     """Runs one portal through fetch_single_tender; each call is one scheduled run."""
     monkeypatch.setenv("BASE_DIR", str(tmp_path / "out"))
-    for name in ("BONFIRE_FAILED_PAGE_LIMIT", "BONFIRE_COOLDOWN_HOURS",
-                 "BONFIRE_COOLDOWN_MAX_HOURS", "BONFIRE_REUSE_DETAILS"):
+    for name in ("BONFIRE_URL_RETRY_HOURS", "BONFIRE_URL_RETRY_MAX_HOURS",
+                 "BONFIRE_REUSE_DETAILS"):
         monkeypatch.delenv(name, raising=False)
 
     async def no_sleep(seconds):
         return None
 
     monkeypatch.setattr(bonfire.asyncio, "sleep", no_sleep)
-    state_file = tmp_path / "profile" / "bonfire_state.json"
+    state_file = tmp_path / "data" / "bonfire_state.json"
 
     def run_once(pages, now=0.0, portal="saanich"):
         budget = ProxyBudget(state_file, now=now)
@@ -141,6 +141,10 @@ def portal_pages(tenders, detail=detail_page):
 
 
 TENDERS = [(n, f"RFP-{n}", "Dec 20th 2026, 2:00 PM MST", "14") for n in range(101, 107)]
+
+
+def saved_state(tmp_path):
+    return json.loads((tmp_path / "data" / "bonfire_state.json").read_text(encoding="utf-8"))
 
 
 # ------------------------------------------------------------------ recognising the check page
@@ -194,24 +198,24 @@ def test_reuse_can_be_switched_off(run, monkeypatch):
     assert len(tab.detail_loads) == 6
 
 
-def test_bot_checked_portal_stops_after_three_pages(run):
+def test_bot_checked_portal_keeps_scraping_all_pages(run):
     tab, budget, rows = run(portal_pages(TENDERS, detail=BOT_CHECK_PAGE))
 
-    # used to be all 6, every run
-    assert tab.detail_loads == [f"{BASE_URL}/opportunities/{n}" for n in (101, 102, 103)]
-    assert budget.counts["bot_check"] == 3 and budget.counts["skipped"] == 3
-    assert tab.navigations.count("about:blank") == 3              # leaves the check page each time
+    # every page is still tried: failures no longer end the portal's run
+    assert tab.detail_loads == [f"{BASE_URL}/opportunities/{n}" for n in range(101, 107)]
+    assert budget.counts["bot_check"] == 6 and budget.counts["skipped"] == 0
+    assert tab.navigations.count("about:blank") == 6              # leaves the check page each time
     # every tender is still in the CSV, with what the listing shows
     assert len(rows) == 6
     assert set(rows["Open Date"]) == {""}
     assert set(rows["Close Date"]) == {"Dec 20th 2026, 2:00 PM MST"} and set(rows["Days Left"]) == {"14"}
     assert list(rows["Link"]) == [f"{BASE_URL}/opportunities/{n}" for n in range(101, 107)]
     report = "\n".join(budget.report())
-    assert "Detail pages: 0 read, 3 bot-checked, 0 without a tender or failed, 0 reused from earlier runs, 3 not loaded" in report
-    assert "saanich (1 run(s) in a row)" in report and "limit" not in report
+    assert "Detail pages: 0 read, 6 bot-checked, 0 without a tender or failed, 0 reused from earlier runs, 0 not loaded" in report
+    assert "Unique URLs in the local db: 6" in report
 
 
-def test_a_failed_page_is_not_loaded_again_in_the_same_run(run, tmp_path):
+def test_a_failed_url_waits_before_it_is_tried_again(run, tmp_path):
     pages = portal_pages(TENDERS)
     pages[f"{BASE_URL}/opportunities/103"] = BOT_CHECK_PAGE         # only this page is checked
     tab, budget, rows = run(pages)
@@ -220,28 +224,33 @@ def test_a_failed_page_is_not_loaded_again_in_the_same_run(run, tmp_path):
     assert tab.detail_loads == [f"{BASE_URL}/opportunities/{n}" for n in range(101, 107)]
     assert budget.counts["loaded"] == 5 and budget.counts["bot_check"] == 1 and budget.counts["skipped"] == 0
     assert list(rows["Open Date"]).count("") == 1
-    state = json.loads((tmp_path / "profile" / "bonfire_state.json").read_text(encoding="utf-8"))
-    assert state["portals"] == {} and "usage" not in state         # it gave tenders, so nothing is held against it
+    state = saved_state(tmp_path)
+    failed = state["urls"][normalize_url(f"{BASE_URL}/opportunities/103")]
+    assert "details" not in failed and failed["failures"] == 1 and failed["visits"] == 1
 
-    # the next scheduled run is the retry, for that page only
+    # the next run is too early: the failed URL waits 24 h, the read ones are reused
     pages[f"{BASE_URL}/opportunities/103"] = detail_page(103)
-    later, budget, rows = run(pages, now=4 * HOUR)
+    early, budget, _ = run(pages, now=4 * HOUR)
+    assert early.detail_loads == []
+    assert budget.counts["skipped"] == 1 and budget.counts["reused"] == 5
+
+    # after the wait the retry happens, and the successful page is saved
+    later, budget, rows = run(pages, now=25 * HOUR)
     assert later.detail_loads == [f"{BASE_URL}/opportunities/103"]
-    assert budget.counts["reused"] == 5 and "" not in set(rows["Open Date"])
+    assert budget.counts["loaded"] == 1 and budget.counts["reused"] == 5
+    assert "" not in set(rows["Open Date"])
+    saved = saved_state(tmp_path)["urls"][normalize_url(f"{BASE_URL}/opportunities/103")]
+    assert saved["failures"] == 0 and saved["details"]["open_date"] == "Dec 1st 2026, 9:00 AM MST"
 
 
-def test_three_failed_pages_in_a_row_end_a_working_portal_for_the_run(run):
+def test_three_failed_pages_no_longer_end_the_portal(run):
     pages = portal_pages(TENDERS)
     for number in (102, 103, 104):
         pages[f"{BASE_URL}/opportunities/{number}"] = BOT_CHECK_PAGE
     tab, budget, _ = run(pages)
 
-    assert tab.detail_loads == [f"{BASE_URL}/opportunities/{n}" for n in (101, 102, 103, 104)]
-    assert budget.counts["loaded"] == 1 and budget.counts["bot_check"] == 3 and budget.counts["skipped"] == 2
-
-    later, _, rows = run(portal_pages(TENDERS), now=4 * HOUR)     # the next run picks up where this one stopped
-    assert later.detail_loads == [f"{BASE_URL}/opportunities/{n}" for n in range(102, 107)]
-    assert "" not in set(rows["Open Date"])
+    assert tab.detail_loads == [f"{BASE_URL}/opportunities/{n}" for n in range(101, 107)]
+    assert budget.counts["loaded"] == 3 and budget.counts["bot_check"] == 3 and budget.counts["skipped"] == 0
 
 
 def test_failed_pages_that_are_not_in_a_row_do_not_end_the_portal(run):
@@ -252,70 +261,53 @@ def test_failed_pages_that_are_not_in_a_row_do_not_end_the_portal(run):
     assert len(tab.detail_loads) == 6 and budget.counts["loaded"] == 3 and budget.counts["bot_check"] == 3
 
 
-def test_the_number_of_failed_pages_can_be_changed_or_switched_off(run, monkeypatch):
+def test_failed_url_wait_doubles_up_to_a_week(run):
     pages = portal_pages(TENDERS, detail=BOT_CHECK_PAGE)
-    monkeypatch.setenv("BONFIRE_FAILED_PAGE_LIMIT", "1")
-    assert len(run(pages)[0].detail_loads) == 1
+    run(pages)                                                    # failure 1: wait 24 h
+    assert run(pages, now=HOUR)[0].detail_loads == []
+    assert len(run(pages, now=25 * HOUR)[0].detail_loads) == 6    # failure 2: wait 48 h
+    assert run(pages, now=50 * HOUR)[0].detail_loads == []
+    assert len(run(pages, now=74 * HOUR)[0].detail_loads) == 6    # failure 3: wait 96 h
+    assert run(pages, now=150 * HOUR)[0].detail_loads == []
+    assert len(run(pages, now=171 * HOUR)[0].detail_loads) == 6   # failure 4: capped at 168 h
+    assert run(pages, now=330 * HOUR)[0].detail_loads == []
 
-    monkeypatch.setenv("BONFIRE_FAILED_PAGE_LIMIT", "0")
-    for hours in (4, 8, 12):                                      # as before: every page, every run, no rest
+
+def test_the_retry_wait_can_be_switched_off(run, monkeypatch):
+    pages = portal_pages(TENDERS, detail=BOT_CHECK_PAGE)
+    monkeypatch.setenv("BONFIRE_URL_RETRY_HOURS", "0")
+    for hours in (0, 1, 2):                                       # no wait: every page, every run
         assert len(run(pages, now=hours * HOUR)[0].detail_loads) == 6
 
 
-def test_bot_checked_portal_is_left_alone_on_later_runs(run, tmp_path):
-    pages = portal_pages(TENDERS, detail=BOT_CHECK_PAGE)
-    run(pages)                                                    # three pages, all checked
-    second, _, _ = run(pages, now=4 * HOUR)
-    assert len(second.detail_loads) == 3                          # the next run is the retry
-    third, budget, rows = run(pages, now=8 * HOUR)
-    assert third.navigations == []                                # left alone: not even the listing
-    assert budget.counts["portal_skipped"] == 1 and rows is None
-
-    state = json.loads((tmp_path / "profile" / "bonfire_state.json").read_text(encoding="utf-8"))
-    assert state["portals"]["saanich"]["empty_runs"] == 2
-
-    next_day, _, _ = run(pages, now=17 * HOUR)
-    assert len(next_day.detail_loads) == 3                        # tried again after 12 h
-
-
-def test_the_wait_doubles_while_a_portal_stays_bot_checked(run):
-    pages = portal_pages(TENDERS, detail=BOT_CHECK_PAGE)
-    run(pages)
-    run(pages, now=4 * HOUR)                                      # second empty run: rest 12 h
-    assert len(run(pages, now=17 * HOUR)[0].detail_loads) == 3    # third: rest 24 h from here
-    assert run(pages, now=40 * HOUR)[0].navigations == []
-    assert len(run(pages, now=42 * HOUR)[0].detail_loads) == 3    # fourth: rest 48 h from here
-    assert run(pages, now=89 * HOUR)[0].navigations == []
-    assert len(run(pages, now=91 * HOUR)[0].detail_loads) == 3    # fifth: still 48 h, the longest
-    assert run(pages, now=138 * HOUR)[0].navigations == []
-    assert len(run(pages, now=140 * HOUR)[0].detail_loads) == 3
-
-
-def test_portal_recovers_when_the_check_goes_away(run, tmp_path):
+def test_a_read_tender_recovers_from_earlier_failures(run, tmp_path):
     blocked = portal_pages(TENDERS, detail=BOT_CHECK_PAGE)
     run(blocked)
-    run(blocked, now=4 * HOUR)
-    tab, budget, rows = run(portal_pages(TENDERS), now=24 * HOUR)
+    tab, budget, rows = run(portal_pages(TENDERS), now=25 * HOUR)
 
     assert len(tab.detail_loads) == 6
     assert set(rows["Open Date"]) == {"Dec 1st 2026, 9:00 AM MST"}
-    state = json.loads((tmp_path / "profile" / "bonfire_state.json").read_text(encoding="utf-8"))
-    assert state["portals"] == {} and len(state["details"]) == 6
+    state = saved_state(tmp_path)
+    assert len(state["urls"]) == 6
+    assert all(entry["details"] and entry["failures"] == 0 for entry in state["urls"].values())
 
 
 def test_bot_check_pages_are_never_saved_as_details(run, tmp_path):
     run(portal_pages(TENDERS, detail=BOT_CHECK_PAGE))
-    state = json.loads((tmp_path / "profile" / "bonfire_state.json").read_text(encoding="utf-8"))
-    assert state["details"] == {}
+    state = saved_state(tmp_path)
+    assert all("details" not in entry for entry in state["urls"].values())
 
 
-def test_pages_that_fail_to_load_also_stop_the_portal(run):
+def test_pages_that_fail_to_load_wait_too(run):
     pages = portal_pages(TENDERS, detail=RuntimeError("net::ERR_TIMED_OUT"))
     tab, budget, _ = run(pages)
-    assert len(tab.detail_loads) == 3 and budget.counts["no_tender"] == 3 and budget.counts["skipped"] == 3
+    assert len(tab.detail_loads) == 6 and budget.counts["no_tender"] == 6
+
+    again, budget, _ = run(pages, now=HOUR)
+    assert again.detail_loads == [] and budget.counts["skipped"] == 6
 
 
-def test_bot_checked_listing_loads_nothing_else(run):
+def test_bot_checked_listing_loads_nothing_else(run, tmp_path):
     pages = portal_pages(TENDERS)
     pages[BASE_URL] = BOT_CHECK_PAGE
     tab, budget, rows = run(pages)
@@ -323,6 +315,7 @@ def test_bot_checked_listing_loads_nothing_else(run):
     assert tab.detail_loads == [] and rows is None
     assert budget.counts["listing_bot_check"] == 1
     assert tab.navigations == [BASE_URL, "about:blank"]
+    assert saved_state(tmp_path)["urls"] == {}
 
 
 def test_first_two_loaded_pages_still_wait_for_the_page_check(run):
@@ -361,7 +354,7 @@ def saved_profile(root):
         (root / folder).mkdir(parents=True)
     for name in ("Default/Cache/Cache_Data/index", "Default/Code Cache/js/index", "Default/Network/Cookies",
                  "Default/Local Storage/leveldb/000003.log", "Default/Preferences", "Default/History",
-                 "Local State", "bonfire_state.json"):
+                 "Local State"):
         (root / name).write_text("x", encoding="utf-8")
     return root
 
@@ -376,7 +369,7 @@ def test_saved_profile_is_reduced_to_its_caches(tmp_path, monkeypatch):
 
     assert bonfire.keep_only_caches(profile) > 0
     assert remaining(profile) == [
-        "Default/Cache/Cache_Data/index", "Default/Code Cache/js/index", "bonfire_state.json"]
+        "Default/Cache/Cache_Data/index", "Default/Code Cache/js/index"]
     assert bonfire.keep_only_caches(profile) == 0                 # nothing left to remove
 
 
@@ -396,116 +389,98 @@ def test_a_folder_that_is_not_a_profile_is_left_alone(tmp_path, monkeypatch):
     assert (tmp_path / "notes.txt").exists()
 
 
-# ------------------------------------------------------------------ the rules on their own
+# ------------------------------------------------------------------ the URL db on its own
 
-def test_gate_stops_a_portal_after_three_failed_pages_in_a_row():
-    gate = PageGate()
-    for _ in range(3):
-        assert gate.may_load("a")
-        gate.record("a", got_tender=False)
-    assert not gate.may_load("a")                                 # three in a row end it for the run
-    assert gate.may_load("b")                                     # other portals are not affected
-    for portal in "cdefghijklmnopqr":                             # no limit on the run as a whole
-        for _ in range(3):
-            gate.record(portal, got_tender=False)
-    assert gate.may_load("b")
+def test_urls_are_normalised_to_one_form():
+    assert normalize_url("  https://Saanich.BonfireHub.ca/opportunities/101/  ") == \
+        "https://saanich.bonfirehub.ca/opportunities/101"
+    assert normalize_url("https://x.example:443/a//b/?b=2&a=1#top") == "https://x.example/a/b?a=1&b=2"
+    assert normalize_url("http://x.example:80/") == "http://x.example/"
+    assert normalize_url("https://x.example/a;jsessionid=ABC123?q=1") == "https://x.example/a?q=1"
+    assert normalize_url("") == "" and normalize_url(None) == ""
+    assert normalize_url("mailto:buyer@example.com") == "mailto:buyer@example.com"
 
 
-def test_gate_starts_counting_again_after_a_tender():
-    gate = PageGate()
-    for got_tender in (False, False, True, False, False):
-        gate.record("a", got_tender)
-    assert gate.may_load("a")
-    gate.record("a", got_tender=False)
-    assert not gate.may_load("a")
+def test_store_keeps_one_entry_per_normalised_url(tmp_path):
+    path = tmp_path / "state.json"
+    store = UrlStore(path, now=100)
+    store.record_visit("https://X.example/opportunities/1/", {"open_date": "Dec 1st 2026"})
+    store.record_visit("https://x.example/opportunities/1#details", {"open_date": "Dec 1st 2026"})
+    store.save()
 
-
-def test_gate_can_be_switched_off():
-    gate = PageGate(page_limit=0)
-    for _ in range(50):
-        gate.record("a", got_tender=False)
-    assert gate.may_load("a")
-
-
-def test_gate_remembers_empty_runs_and_forgets_them_on_success():
-    portals = {}
-    first = PageGate(portals, now=0)
-    first.record("a", got_tender=False)
-    first.finish()
-    assert portals["a"]["empty_runs"] == 1
-
-    second = PageGate(portals, now=4 * HOUR)
-    for _ in range(3):
-        assert second.may_load("a")                               # three pages again, like any run
-        second.record("a", got_tender=False)
-    assert not second.may_load("a")
-    second.finish()
-    assert portals["a"] == {"empty_runs": 2, "last_empty_at": 4 * HOUR}
-
-    assert not PageGate(portals, now=8 * HOUR).may_load("a")      # inside the 12 h
-    after = PageGate(portals, now=17 * HOUR)
-    assert after.may_load("a")
-    after.record("a", got_tender=True)
-    after.finish()
-    assert portals == {}
-
-
-def test_gate_rest_grows_and_is_capped():
-    def resting(empty_runs, hours_later, **options):
-        portals = {"a": {"empty_runs": empty_runs, "last_empty_at": 0}}
-        return not PageGate(portals, now=hours_later * HOUR, **options).may_load("a")
-
-    assert not resting(1, 1)                                      # one empty run: no rest yet
-    assert resting(2, 11) and not resting(2, 13)
-    assert resting(3, 23) and not resting(3, 25)
-    assert resting(4, 47) and not resting(4, 49)
-    assert resting(40, 47) and not resting(40, 49)                # never longer than 48 h
-    assert resting(5, 71, max_cooldown_hours=72) and not resting(5, 73, max_cooldown_hours=72)
-    assert not resting(4, 13, max_cooldown_hours=1)               # a maximum below the first wait is ignored
-    assert not resting(4, 1, page_limit=0)                        # switched off
-
-
-def test_gate_leaves_untouched_portals_as_they_were():
-    portals = {"a": {"empty_runs": 2, "last_empty_at": 0}}
-    gate = PageGate(portals, now=HOUR)
-    assert not gate.may_load("a")
-    gate.finish()
-    assert portals == {"a": {"empty_runs": 2, "last_empty_at": 0}}
+    again = UrlStore(path, now=200)
+    assert list(again.urls) == ["https://x.example/opportunities/1"]
+    assert again.urls["https://x.example/opportunities/1"]["visits"] == 2
+    assert again.get("https://x.example/opportunities/1")["open_date"] == "Dec 1st 2026"
 
 
 def test_store_round_trip_and_rules(tmp_path):
     path = tmp_path / "state.json"
-    store = DetailStore(path, now=100)
-    assert store.put("https://x/1", {"open_date": "Dec 1st 2026", "type": "RFP", "days_left": None})
-    assert not store.put("https://x/2", {"open_date": "", "type": "RFP"})        # nothing worth keeping
-    assert not store.put("https://x/3", {"open_date": float("nan")})
+    store = UrlStore(path, now=100)
+    assert store.record_visit("https://x/1", {"open_date": "Dec 1st 2026", "type": "RFP", "days_left": None})
+    assert not store.record_visit("https://x/2", {"open_date": "", "type": "RFP"})      # nothing worth keeping
+    assert not store.record_visit("https://x/3", {"open_date": float("nan")})
     store.save()
 
-    again = DetailStore(path, now=200)
+    again = UrlStore(path, now=200)
     assert again.get("https://x/1")["type"] == "RFP" and again.get("https://x/1")["days_left"] == ""
     assert again.get("https://x/2") is None
-    assert DetailStore(path, now=200, enabled=False).get("https://x/1") is None
+    assert UrlStore(path, now=200, enabled=False).get("https://x/1") is None
 
 
-def test_store_forgets_tenders_that_left_the_listings(tmp_path):
+def test_store_waits_after_a_failure_and_doubles_the_wait(tmp_path):
     path = tmp_path / "state.json"
-    store = DetailStore(path, now=0)
-    store.put("https://x/old", {"open_date": "Sep 1st 2026"})
-    store.put("https://x/current", {"open_date": "Dec 1st 2026"})
+    store = UrlStore(path, now=0)
+    store.record_visit("https://x/1")
+    assert not store.should_load("https://x/1")
+    assert store.retry_left("https://x/1") == 24 * HOUR
+
+    store.urls = {"https://x/1": {"last_visit_at": 0, "failures": 2, "visits": 2}}
+    assert store.retry_left("https://x/1") == 48 * HOUR            # two failures: a 48 h wait
+    store.now = 24 * HOUR
+    assert store.retry_left("https://x/1") == 24 * HOUR            # half of it is left
+    store.urls["https://x/1"]["failures"] = 10
+    assert store.retry_left("https://x/1") == 168 * HOUR - 24 * HOUR  # never more than a week
+
+    no_wait = UrlStore(path, now=0, retry_hours=0, max_retry_hours=0)
+    no_wait.urls = {"https://x/1": {"last_visit_at": 0, "failures": 3, "visits": 3}}
+    assert no_wait.should_load("https://x/1")
+
+
+def test_store_forgets_entries_older_than_two_months(tmp_path):
+    path = tmp_path / "state.json"
+    store = UrlStore(path, now=0)
+    store.record_visit("https://x/old", {"open_date": "Sep 1st 2026"})
     store.save()
 
-    later = DetailStore(path, now=61 * 86400)
-    later.get("https://x/current")                                # still on a listing
+    later = UrlStore(path, now=50 * 86400)
+    later.record_visit("https://x/current", {"open_date": "Dec 1st 2026"})
     later.save()
-    assert set(DetailStore(path).details) == {"https://x/current"}
+
+    last = UrlStore(path, now=61 * 86400)
+    last.save()
+    assert set(UrlStore(path).urls) == {"https://x/current"}
 
 
 def test_store_survives_a_damaged_file(tmp_path):
     path = tmp_path / "state.json"
     path.write_text("{not json", encoding="utf-8")
-    assert DetailStore(path).details == {}
-    path.write_text(json.dumps({"version": 99, "details": {"x": {}}}), encoding="utf-8")
-    assert DetailStore(path).details == {}
+    assert UrlStore(path).urls == {}
+    path.write_text(json.dumps({"version": 99, "urls": {"x": {}}}), encoding="utf-8")
+    assert UrlStore(path).urls == {}
+
+
+def test_store_writes_a_stable_sorted_file(tmp_path):
+    path = tmp_path / "state.json"
+    store = UrlStore(path, now=1)
+    store.record_visit("https://x/b", {"open_date": "Dec 1st 2026", "type": "RFP"})
+    store.record_visit("https://x/a", {"open_date": "Dec 1st 2026", "type": "ITQ"})
+    store.save()
+    first = path.read_text(encoding="utf-8")
+    UrlStore(path, now=1).save()
+    assert path.read_text(encoding="utf-8") == first
+    assert first.index("https://x/a") < first.index("https://x/b")
+    assert first.endswith("\n")
 
 
 def test_meter_separates_proxy_traffic_from_bypassed_hosts():
@@ -559,9 +534,9 @@ def test_meter_without_a_proxy_and_with_junk_events():
 
 
 def test_env_int_survives_bad_values(monkeypatch):
-    monkeypatch.setenv("BONFIRE_COOLDOWN_HOURS", "")
-    assert env_int("BONFIRE_COOLDOWN_HOURS", 12) == 12
-    monkeypatch.setenv("BONFIRE_COOLDOWN_HOURS", "many")
-    assert env_int("BONFIRE_COOLDOWN_HOURS", 12) == 12
-    monkeypatch.setenv("BONFIRE_COOLDOWN_HOURS", " 5 ")
-    assert env_int("BONFIRE_COOLDOWN_HOURS", 12) == 5
+    monkeypatch.setenv("BONFIRE_URL_RETRY_HOURS", "")
+    assert env_int("BONFIRE_URL_RETRY_HOURS", 24) == 24
+    monkeypatch.setenv("BONFIRE_URL_RETRY_HOURS", "many")
+    assert env_int("BONFIRE_URL_RETRY_HOURS", 24) == 24
+    monkeypatch.setenv("BONFIRE_URL_RETRY_HOURS", " 5 ")
+    assert env_int("BONFIRE_URL_RETRY_HOURS", 24) == 5

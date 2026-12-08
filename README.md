@@ -83,36 +83,33 @@ What the logs of nine runs (2026-12-02 to 2026-12-06) showed:
 
 What the scraper does now (`lib/bonfire_budget.py`):
 
-- **Reuses tender details.** Details read once are kept in
-  `downloaded_bundles/bonfire_state.json` (carried between runs by the workflow
-  cache). A later run takes close date and days left from the listing, which it
-  loads anyway, and does not open the detail page again.
-- **Stops a portal after three failed pages.** A detail page fails when it is a
-  bot check, does not load, or has no open date. A failed page is never loaded a
-  second time in the same run, and after three failed pages in a row the portal
-  is left alone for the rest of the run (or moves to a new proxy session, below).
-  The next scheduled run is the retry, and it picks up where this one stopped. A portal that gives no tender on two runs
-  in a row rests for 12 hours: its listing is not loaded either, because nothing
-  from it can be uploaded. After the rest it is tried again, and each further
-  failed run doubles the rest (24 h, then 48 h at most). It does not try to get
-  past the check. Note that `upload_tenders.py` only takes tenders opened since
-  the last successful run, so a tender whose page was put off to the next run can
-  miss its upload; skipped portals are left to the manual check.
-- **Swaps the proxy session after three bot checks in a row.** When all three of
-  those failed pages were Cloudflare's check, the portal is not left alone: the
-  check is tied to the exit IP, so the scraper moves to a new IPRoyal session id
-  (a new exit IP) and goes on with the portal's next page. The listing and the rows
-  read so far stay in memory, so the listing is not loaded again. Each page is still
-  loaded once per run: the checked pages are not loaded again on the new IP, they
-  wait for the next run like any failed page. So there is no swap when the checks
-  were on a portal's last pages: nothing would be left to load. Chrome is restarted on
-  the same profile for this, because a running Chrome keeps the old proxy login
-  (and its connections to the proxy) and would never send the new session id.
-  Between the two sessions the profile is reduced to its caches, as between runs,
-  so the new IP shows no cookie issued to the old one. A portal gets one new
-  session per run and a run three in all; after that the rule above applies.
-  Failed loads and pages without an open date never swap: they say nothing about
-  the IP. Without IPRoyal there is no IP to change, so nothing is swapped.
+- **One committed URL db.** `data/bonfire_state.json` is tracked in git and every run
+  starts from it. URLs are normalised before they are stored (lowercase host, no
+  fragment or default port, no trailing slash, sorted query), so the same tender is
+  one entry however it was linked.
+- **Does not revisit a URL for two months.** Once a tender's detail page has been read,
+  its URL is skipped for 60 days; close date and days left still come from the listing,
+  which is loaded anyway. Entries that have not been visited for 60 days are pruned
+  when the file is saved, so it stays clean.
+- **Waits after a failure instead of stopping the portal.** A failed page (bot check,
+  load error, or no open date) is kept too: that URL waits 24 h before its next try,
+  doubling with each further failure up to a week. Failures no longer end a portal's
+  run: every tender in the listing is still attempted, and the URL db is what limits
+  repeat visits.
+- **Swaps the proxy session after three bot checks in a row.** When three failed pages
+  in a row were all Cloudflare's check, the check is tied to the exit IP, so the
+  scraper moves to a new IPRoyal session id (a new exit IP) and goes on with the
+  portal's next page. The listing and the rows read so far stay in memory, so the
+  listing is not loaded again. Each page is still loaded once per run: the checked
+  pages are not loaded again on the new IP, the URL db holds them for the next run
+  like any failed page. So there is no swap when the checks were on a portal's last
+  pages: nothing would be left to load. Chrome is restarted on the same profile for
+  this, because a running Chrome keeps the old proxy login (and its connections to
+  the proxy) and would never send the new session id. Between the two sessions the
+  profile is reduced to its caches, as between runs, so the new IP shows no cookie
+  issued to the old one. A portal gets one new session per run and a run three in
+  all. Failed loads and pages without an open date never swap: they say nothing
+  about the IP. Without IPRoyal there is no IP to change, so nothing is swapped.
 - **Keeps only the caches of the browser profile.** Cookies and site storage are
   the part of a profile a website sees. Every run leaves through a different proxy
   address, so the saved profile showed Cloudflare cookies issued to another
@@ -123,15 +120,19 @@ What the scraper does now (`lib/bonfire_budget.py`):
   megabytes per host. Frames from other sites (Cloudflare's widget) are counted as requests but
   not measured, so read the megabytes as a lower bound. Nothing is capped: the
   report only shows what was used.
+- **Commits the db from the workflow.** After the scrape, the Bonfire job of
+  `Scrap Sites` / `Scrap Sites Dev` commits `data/bonfire_state.json` only when it
+  changed and pushes it with `git pull --rebase`. The job has `contents: write`, and
+  overlapping runs are queued rather than cancelled so a run can finish its push.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `BONFIRE_FAILED_PAGE_LIMIT` | `3` | Failed detail pages in a row before a portal is left alone for the run, or moves to a new proxy session when all were bot checks (`0` = never stop, rest or swap, as before) |
-| `BONFIRE_COOLDOWN_HOURS` | `12` | How long a portal that gave no tender on two runs in a row rests; doubles each time it is still so |
-| `BONFIRE_COOLDOWN_MAX_HOURS` | `48` | The longest such rest |
+| `BONFIRE_URL_RETRY_HOURS` | `24` | Wait after a failed page before that URL is tried again (`0` = try every run) |
+| `BONFIRE_URL_RETRY_MAX_HOURS` | `168` | The longest such wait as failures repeat |
+| `BONFIRE_FAILED_PAGE_LIMIT` | `3` | Bot checks in a row before the scraper moves to a new proxy session (`0` = never swap) |
 | `BONFIRE_REUSE_DETAILS` | on | `0` loads every detail page on every run, as before |
 | `BONFIRE_KEEP_PROFILE` | off | `1` keeps the whole browser profile between runs, as before |
-| `BONFIRE_SESSION_SWAPS` | `3` | New proxy sessions (exit IPs) per run after three bot checks in a row (`0` = never: the portal is left alone, as before) |
+| `BONFIRE_SESSION_SWAPS` | `3` | New proxy sessions (exit IPs) per run (`0` = never swap) |
 | `BONFIRE_SESSION_SWAPS_PER_PORTAL` | `1` | How many of those one portal may use |
 
 ### Bonfire live check
@@ -139,11 +140,13 @@ What the scraper does now (`lib/bonfire_budget.py`):
 `pytest -m live -k bonfire` (`tests/test_live_bonfire.py`) runs the scraper once in a
 real browser against the portals in `TENDER_BASE_*_URL`: every listing, then two
 tender pages per portal. It uploads nothing, does not sign in, and works in a
-temporary folder, not `downloaded_bundles`. There is one listing test and one
-tender-page test per portal, so the result names the portals that are bot-checked
-or whose page layout changed. Some failing is expected while portals are
-bot-checked. It goes direct unless `BONFIRE_LIVE_USE_PROXY=1` is set, because the
-proxy costs data. Without portal URLs the module is skipped.
+temporary folder with its own URL db, not `downloaded_bundles` or
+`data/bonfire_state.json`. There is one listing test and one tender-page test per
+portal, so the result names the portals that are bot-checked or whose page layout
+changed. Some failing is expected while portals are bot-checked; the scraper keeps
+going through them rather than leaving the portal. It goes direct unless
+`BONFIRE_LIVE_USE_PROXY=1` is set, because the proxy costs data. Without portal URLs
+the module is skipped.
 
 The "Weekly Scraper Tests" workflow runs it every Sunday in its own job
 (`bonfire_live_check`) and posts a separate "Bonfire live check" report to Discord,

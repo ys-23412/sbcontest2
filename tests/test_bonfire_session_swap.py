@@ -14,14 +14,14 @@ import pandas as pd
 import pytest
 
 import fetch_tenders_all as bonfire
-from lib.bonfire_budget import PageGate, ProxyBudget, TrafficMeter
+from lib.bonfire_budget import PageGate, ProxyBudget, TrafficMeter, normalize_url
 from tests.test_bonfire_budget import (
     BASE_URL, BOT_CHECK_PAGE, TENDERS, FakeTab, portal_pages,
 )
 
 DETAIL = f"{BASE_URL}/opportunities/"
-ENV = ("BONFIRE_FAILED_PAGE_LIMIT", "BONFIRE_COOLDOWN_HOURS", "BONFIRE_COOLDOWN_MAX_HOURS",
-       "BONFIRE_REUSE_DETAILS", "BONFIRE_SESSION_SWAPS", "BONFIRE_SESSION_SWAPS_PER_PORTAL")
+ENV = ("BONFIRE_FAILED_PAGE_LIMIT", "BONFIRE_REUSE_DETAILS",
+       "BONFIRE_SESSION_SWAPS", "BONFIRE_SESSION_SWAPS_PER_PORTAL")
 
 
 def links(*numbers):
@@ -110,16 +110,24 @@ def test_three_bot_checks_in_a_row_move_the_portal_to_a_new_exit_ip(run, tmp_pat
     assert dict(budget.gate.swaps) == {"saanich": 1}
 
     state = json.loads((tmp_path / "profile" / "bonfire_state.json").read_text(encoding="utf-8"))
-    assert state["portals"] == {} and len(state["details"]) == 3  # it gave tenders: nothing held against it
+    entries = state["urls"]
+    assert len(entries) == 6
+    assert all("details" in entries[normalize_url(link)] for link in links(104, 105, 106))
+    assert all("details" not in entries[normalize_url(link)] for link in links(101, 102, 103))
     report = "\n".join(budget.report())
     assert "New proxy sessions after 3 bot checks in a row: 1 (saanich x1, 3 tender page(s) read after)" in report
 
 
-def test_the_checked_pages_are_the_next_runs_retry(run):
-    run(FakeSession(BOT_CHECKED, CLEAN))
+def test_the_checked_pages_wait_in_the_url_db_before_their_retry(run):
+    run(FakeSession(BOT_CHECKED, CLEAN))                          # 101-103 checked, 104-106 read
+    early = FakeSession(CLEAN)
+    budget, _ = run(early, now=4 * 3600)
+    assert early.tabs[0].detail_loads == []                       # 24 h wait after a failure: too early
+    assert budget.counts["skipped"] == 3 and budget.counts["reused"] == 3
+
     later = FakeSession(CLEAN)
-    budget, rows = run(later, now=4 * 3600)
-    assert later.tabs[0].detail_loads == links(101, 102, 103)     # 104-106 were read and saved
+    budget, rows = run(later, now=25 * 3600)
+    assert later.tabs[0].detail_loads == links(101, 102, 103)     # the retry, and it is saved now
     assert budget.counts["reused"] == 3 and "" not in set(rows["Open Date"])
 
 
@@ -144,19 +152,18 @@ def test_swap_halfway_through_a_listing_keeps_what_was_read(run):
     assert [date != "" for date in rows["Open Date"]] == [True, False, False, False, True, True]
 
 
-def test_a_portal_still_checked_on_the_new_ip_ends_as_before(run, capsys):
+def test_a_portal_still_checked_on_the_new_ip_keeps_going(run, capsys):
     checked = portal_pages(NINE, detail=BOT_CHECK_PAGE)
     session = FakeSession(checked, checked)
     budget, rows = run(session)
 
     assert len(session.tabs) == 2                                 # one new IP per portal by default
-    assert session.tabs[1].detail_loads == links(104, 105, 106)   # three more pages, then it stops
+    assert session.tabs[1].detail_loads == links(104, 105, 106, 107, 108, 109)  # no stop: every page once
     assert each_page_once(session)
-    assert budget.counts["bot_check"] == 6 and budget.counts["skipped"] == 3
+    assert budget.counts["bot_check"] == 9 and budget.counts["skipped"] == 0
     assert budget.counts["loaded"] == 0
     assert len(rows) == 9 and set(rows["Open Date"]) == {""}
     assert "no new proxy session (it had 1 new proxy session(s) already)" in capsys.readouterr().out
-    assert budget.store.portals["saanich"]["empty_runs"] == 1     # an empty run, as before
     assert "saanich x1, 0 tender page(s) read after" in "\n".join(budget.report())
 
 
@@ -192,7 +199,9 @@ def test_new_exit_ips_per_run_are_limited(run, monkeypatch):
     assert len(session.tabs) == 2                                 # saanich used the only one
     assert budget.gate.swaps == {"saanich": 1}
     assert session.tabs[1].navigations.count(BASE_URL) == 1       # uvic's listing, in saanich's new tab
-    assert budget.counts["skipped"] == 0 + 3                      # saanich ran out of pages; uvic stopped
+    # the URL db is shared: the tender URLs saanich just failed wait for their retry, uvic too
+    assert budget.counts["skipped"] == 6
+    assert budget.counts["bot_check"] == 6
 
 
 def test_swaps_can_be_switched_off(run, monkeypatch):
@@ -200,8 +209,8 @@ def test_swaps_can_be_switched_off(run, monkeypatch):
     session = FakeSession(BOT_CHECKED, CLEAN)
     budget, _ = run(session)
     assert len(session.tabs) == 1 and session.reasons == []
-    assert session.tabs[0].detail_loads == links(101, 102, 103)   # three pages, then the portal ends
-    assert budget.counts["skipped"] == 3
+    assert session.tabs[0].detail_loads == links(101, 102, 103, 104, 105, 106)  # every page, once
+    assert budget.counts["skipped"] == 0
 
 
 def test_failed_page_limit_zero_never_swaps(run, monkeypatch):
@@ -215,7 +224,7 @@ def test_pages_that_fail_to_load_do_not_swap(run):
     session = FakeSession(portal_pages(TENDERS, detail=RuntimeError("net::ERR_TIMED_OUT")), CLEAN)
     budget, _ = run(session)
     assert len(session.tabs) == 1                                 # not the IP's fault: no new one
-    assert len(session.tabs[0].detail_loads) == 3 and budget.counts["skipped"] == 3
+    assert len(session.tabs[0].detail_loads) == 6 and budget.counts["skipped"] == 0
 
 
 def test_only_three_checks_in_a_row_swap(run):
@@ -226,16 +235,17 @@ def test_only_three_checks_in_a_row_swap(run):
     session = FakeSession(first_ip, CLEAN)
     budget, _ = run(session)
     assert len(session.tabs) == 1                                 # three failed, but not three checks
-    assert budget.counts["skipped"] == 3
+    assert len(session.tabs[0].detail_loads) == 6 and budget.counts["skipped"] == 0
 
 
-def test_without_a_session_the_portal_ends_as_before(run):
+def test_without_a_session_the_portal_keeps_going(run):
     class NoProxy(FakeSession):
         can_swap = False
 
     session = NoProxy(BOT_CHECKED, CLEAN)
     budget, _ = run(session)
-    assert session.reasons == [] and budget.counts["skipped"] == 3
+    assert session.reasons == [] and budget.counts["skipped"] == 0
+    assert len(session.tabs[0].detail_loads) == 6                 # no IP to swap: the URL db limits repeats
 
 
 def test_tenders_read_on_an_earlier_run_are_not_loaded_on_the_new_ip(run):
@@ -269,14 +279,13 @@ def test_gate_asks_for_a_new_session_after_three_checks_in_a_row():
         gate.record("a", got_tender=False, bot_check=True)
     assert not gate.wants_new_session("a")
     gate.record("a", got_tender=False, bot_check=True)
-    assert gate.wants_new_session("a") and not gate.may_load("a")
+    assert gate.wants_new_session("a")
 
     gate.new_session("a")
-    assert not gate.wants_new_session("a") and gate.may_load("a")  # counting starts again
+    assert not gate.wants_new_session("a")                        # counting starts again
     for _ in range(3):
         gate.record("a", got_tender=False, bot_check=True)
     assert not gate.wants_new_session("a")                        # one new session per portal
-    assert not gate.may_load("a")
 
 
 def test_gate_counts_only_checks_that_follow_each_other():
@@ -409,10 +418,11 @@ def test_session_swap_restarts_chrome_on_a_new_session_id(chrome):
     assert session_id(first_password) != session_id(second_password)   # a new exit IP
     assert "--proxy-server=http://geo.iproyal.com:12321" in new_chrome.options.arguments
     assert not any("secret" in argument for argument in new_chrome.options.arguments)
-    # cookies issued to the old IP are gone; the caches and the saved details stay
+    # cookies issued to the old IP are gone; the caches stay (the URL db is in data/, not here)
     assert not (profile / "Default" / "Network").exists()
     assert (profile / "Default" / "Cache" / "Cache_Data" / "index").exists()
-    assert (profile / "bonfire_state.json").exists() and (profile / "Default" / "Preferences").exists()
+    assert not (profile / "bonfire_state.json").exists()
+    assert (profile / "Default" / "Preferences").exists()
     assert meter._host_of == {}
     asyncio.run(session.close())
     assert new_chrome.closed and session.browser is None

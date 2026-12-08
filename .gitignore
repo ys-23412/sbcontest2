@@ -10,5 +10,7 @@ screenshots
 screenshots_rdn
 screenshots_canadabuys
 screenshots_srd
-# Bonfire's browser caches and saved tender details (fetch_tenders_all.py)
+# Bonfire's browser caches (fetch_tenders_all.py); the URL db is tracked in git
 downloaded_bundles
+# The Bonfire URL db is committed so every run starts from the same URLs
+!data/bonfire_state.json
