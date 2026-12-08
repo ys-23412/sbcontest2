@@ -31,13 +31,14 @@ from lib.bonfire_budget import ProxyBudget, looks_like_bot_check
 # copied from bc bid logic
 
 BUNDLE_DIR = Path("./downloaded_bundles")
-# Tender details already read, and which portals are being bot-checked. Lives next to the
-# browser profile so the workflow's profile cache carries it from one run to the next.
-STATE_FILE = BUNDLE_DIR / "bonfire_state.json"
+# The local URL db: tender details already read and when each URL was last tried.
+# It is tracked in git (data/bonfire_state.json) so every run, and every runner,
+# starts from the same file; the scraping workflows commit it back when it changes.
+STATE_FILE = Path("./data/bonfire_state.json")
 
 
 # What is kept of the saved browser profile between runs: Chrome's HTTP cache and compiled
-# script cache, so pages load faster, plus the scraper's own state file.
+# script cache, so pages load faster. Tender details are in STATE_FILE, not here.
 PROFILE_CACHE_FOLDERS = ("Cache", "Code Cache")
 
 
@@ -60,6 +61,9 @@ def keep_only_caches(profile_dir=None):
     so each run showed Cloudflare cookies that had been issued to another address hours
     earlier. The scraper is not logged in and those cookies had expired anyway, so they
     bought nothing. Set BONFIRE_KEEP_PROFILE=1 to keep the whole profile as before.
+
+    The URL db (STATE_FILE) is no longer part of the profile: it is committed to the
+    repository, so there is nothing to preserve here but the caches.
     """
     profile_dir = Path(profile_dir or BUNDLE_DIR)
     default_dir = profile_dir / "Default"
@@ -67,7 +71,7 @@ def keep_only_caches(profile_dir=None):
         return 0
     removed = 0
     for entry in list(profile_dir.iterdir()):
-        if entry.name not in ("Default", STATE_FILE.name):
+        if entry.name != "Default":
             _remove(entry)
             removed += 1
     for entry in list(default_dir.iterdir()):
@@ -341,7 +345,6 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
     """
 
     global LOGIN_DISABLED
-    failed_to_parse_open_date_num = 0
     BASE_URL = config['base_url']
     CSV_FILE_NAME = config['csv_file_name']
     CITY_NAME = config['city_name']
@@ -358,11 +361,6 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
     os.makedirs(base_dir, exist_ok=True)
 
     print(f"\n--- Starting fetch for {CITY_NAME.capitalize()} tenders ---")
-
-    if not budget.may_open_portal(PORTAL):
-        # Left alone after failing on its last runs; nothing from it could be uploaded
-        budget.counts['portal_skipped'] += 1
-        return
 
     try:
         # Create a new page for each tender within the existing browser instance
@@ -513,8 +511,9 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                         budget.counts['reused'] += 1
                         project_data.append(tender_row(row, full_link, saved))
                         continue
-                    if not budget.gate.may_load(PORTAL):
-                        # Three pages of this portal failed in a row. No more tries now: the next run is the retry.
+                    if not budget.may_load(full_link, PORTAL):
+                        # Tried recently and it failed (or was read): the URL db holds it back.
+                        # This portal keeps going with its other tenders.
                         budget.counts['skipped'] += 1
                         project_data.append(tender_row(row, full_link))
                         continue
@@ -548,8 +547,9 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                         await tab.take_screenshot(path=screenshot_path)
 
                         if looks_like_bot_check(new_page_source):
-                            # Not a tender page. Do not parse it; three in a row end this portal's run.
-                            budget.gate.record(PORTAL, got_tender=False)
+                            # Not a tender page. Remember the failed visit so this URL waits
+                            # before it is tried again; the rest of the portal is still scraped.
+                            budget.store.record_visit(full_link)
                             budget.counts['bot_check'] += 1
                             budget.meter.add_to_bucket('bot check', bytes_before_page)
                             print(f"Bot check instead of the tender page for {CITY_NAME}: {full_link}")
@@ -637,10 +637,6 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                                         print(f"Successfully parsed fallback date: {open_date}")
                                     else:
                                         print("failed to parse date")
-                                        failed_to_parse_open_date_num = failed_to_parse_open_date_num + 1
-                                        if failed_to_parse_open_date_num >= 5:
-                                            break
-                    
                                 except (ValueError, TypeError) as e:
                                     print(f"Could not parse the found date string: {e}")
                         page_data = [
@@ -649,19 +645,18 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                             open_date, close_date, days_left, contact_information
                         ]
                         project_data.append(page_data)
-                        # upload_tenders.py drops tenders without an open date, so a page
-                        # without one gave nothing, whatever it was
-                        budget.gate.record(PORTAL, got_tender=bool(open_date))
+                        # Remember the URL either way: the details when the tender's own
+                        # fields gave an open date, otherwise a failed visit that waits
+                        # before the next try. upload_tenders.py drops tenders without an
+                        # open date, so a page without one gave nothing, whatever it was.
+                        budget.store.record_visit(full_link, {
+                            'status': status_val, 'ref': ref_val, 'project': project_val,
+                            'type': type_text, 'project_description': project_description,
+                            'open_date': open_date, 'close_date': close_date,
+                            'days_left': days_left, 'contact_information': contact_information,
+                        } if open_date_from_fields else None)
                         budget.counts['loaded' if open_date else 'no_tender'] += 1
                         budget.meter.add_to_bucket('tender', bytes_before_page)
-                        if open_date_from_fields:
-                            # Later runs reuse this instead of loading the page again
-                            budget.store.put(full_link, {
-                                'status': status_val, 'ref': ref_val, 'project': project_val,
-                                'type': type_text, 'project_description': project_description,
-                                'open_date': open_date, 'close_date': close_date,
-                                'days_left': days_left, 'contact_information': contact_information,
-                            })
                         if "fraserhealth" in full_link or "icbc" in full_link:
                             await asyncio.sleep(random.uniform(5, 8))
                             
@@ -669,8 +664,9 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                     except Exception as e:
                         traceback.print_exc()
                         print(f"Error processing link {full_link} for {CITY_NAME}: {e}")
-                        # A page that fails to load counts like a bot check: three in a row end this portal's run
-                        budget.gate.record(PORTAL, got_tender=False)
+                        # Count the failed visit so this URL waits before it is tried again;
+                        # the portal's remaining tenders are still scraped.
+                        budget.store.record_visit(full_link)
                         budget.counts['no_tender'] += 1
                 else:
                     print(f"No Action Link found for row {index} in {CITY_NAME}.")
@@ -879,7 +875,7 @@ async def main():
 
     options = build_browser_options(BUNDLE_DIR.resolve().as_posix(), proxy_server)
 
-    # Saved tender details, the stop-on-failure rule and the traffic meter (lib/bonfire_budget.py)
+    # The local URL db and the traffic meter (lib/bonfire_budget.py)
     budget = ProxyBudget(STATE_FILE, bypass_patterns=PROXY_BYPASS_HOSTS, uses_proxy=bool(proxy_server))
 
     print("--- Initializing Pydoll Browser ---")

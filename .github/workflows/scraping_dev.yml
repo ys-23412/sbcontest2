@@ -8,6 +8,11 @@ on:
     # close enough
     # - cron: '30 18,1 * * 0'
 
+# Runs share the committed Bonfire URL db, so do not cancel a run that may still push it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
     PY_COLORS: "1"
     DISPLAY: ":99"
@@ -25,6 +30,9 @@ jobs:
   # JOB 1: Camofox Dev Tenders
   tenders-dev:
     runs-on: ubuntu-latest
+    # The Bonfire URL db is committed back to the branch at the end of the run
+    permissions:
+      contents: write
     # Job-specific Environment Variables
     env:
       EMAIL: ${{ secrets.TENDER_YS_EMAIL }}
@@ -50,6 +58,8 @@ jobs:
       IPROYAL_PASSWORD: ${{ secrets.IPROYAL_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # the URL db step pulls --rebase before pushing
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -69,9 +79,9 @@ jobs:
           pip install -r requirements.txt
           pip install -r requirements_tenders.txt
 
-      # fetch_tenders_all.py keeps only Chrome's caches and bonfire_state.json in this folder
-      # (no cookies or site storage); see keep_only_caches()
-      - name: Restore browser caches and saved tender details from the last run
+      # fetch_tenders_all.py keeps only Chrome's caches in this folder (no cookies or
+      # site storage); see keep_only_caches(). The URL db is committed in data/.
+      - name: Restore browser caches from the last run
         id: profile-cache
         uses: actions/cache/restore@v4
         with:
@@ -130,7 +140,31 @@ jobs:
           rm -f SingletonLock SingletonCookie SingletonSocket
           du -sh .
 
-      - name: Save browser caches and tender details for the next run
+      - name: Commit and push the Bonfire URL db
+        if: always()
+        run: |
+          set -e
+          DB=data/bonfire_state.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- "$DB")" ]; then
+            echo "Bonfire URL db unchanged."
+            exit 0
+          fi
+          git add "$DB"
+          git commit -m "chore(bonfire): update URL db [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              echo "Bonfire URL db pushed."
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((attempt * 5))
+          done
+          echo "Could not push the Bonfire URL db." >&2
+          exit 1
+
+      - name: Save browser caches for the next run
         if: steps.tidy.outputs.save == 'true'
         uses: actions/cache/save@v4
         with:

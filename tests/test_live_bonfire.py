@@ -11,8 +11,8 @@ profile and state file, not downloaded_bundles.
 
 Some of these are expected to fail. A portal whose pages are answered with
 Cloudflare's bot check fails its test, and so does one whose page no longer has the
-table. The scraper skips such a portal after three failed pages and moves on; here
-is where it shows which portals those are, for whoever checks them by hand.
+table. The scraper no longer stops a portal on failures; here is where it shows
+which portals are bot-checked, for whoever checks them by hand.
 
 Environment:
   TENDER_BASE_*_URL              the portals, as in the scraping workflows (.env is read
@@ -67,26 +67,30 @@ PORTALS = [portal_name(config) for config in CONFIGS]
 def run(tmp_path_factory):
     """One real run of the scraper over the configured portals, and what it did on each."""
     import fetch_tenders_all as bonfire
-    from lib.bonfire_budget import PageGate, ProxyBudget, env_int
+    from lib.bonfire_budget import ProxyBudget, env_int
 
     pages_per_portal = env_int("BONFIRE_LIVE_PAGES_PER_PORTAL", 2)
     work = tmp_path_factory.mktemp("bonfire_live")
     out_dir, profile = work / "out", work / "profile"
+    state_path = work / "bonfire_state.json"
     portals, budgets = {}, []
 
-    class CanaryGate(PageGate):
+    class CanaryBudget(ProxyBudget):
         """The scraper's own rules, plus: a few tender pages per portal are enough here."""
 
-        def why_not(self, portal):
-            if pages_per_portal and self.tenders[portal] >= pages_per_portal:
-                return f"{pages_per_portal} tender page(s) read, enough for this check"
-            return super().why_not(portal)
-
-    class CanaryBudget(ProxyBudget):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
-            self.gate = CanaryGate.from_env(self.store.portals)
+            self.pages_per_portal = pages_per_portal
+            self.loaded_per_portal = Counter()
             budgets.append(self)
+
+        def may_load(self, link, portal=None):
+            if self.pages_per_portal and self.loaded_per_portal[portal] >= self.pages_per_portal:
+                return False
+            if super().may_load(link, portal):
+                self.loaded_per_portal[portal] += 1
+                return True
+            return False
 
     scrape_portal = bonfire.fetch_single_tender
 
@@ -112,7 +116,7 @@ def run(tmp_path_factory):
             patch.setenv("IPROYAL_USERNAME", "")                  # empty also keeps .env from filling it in
             patch.setenv("IPROYAL_PASSWORD", "")
         patch.setattr(bonfire, "BUNDLE_DIR", profile)
-        patch.setattr(bonfire, "STATE_FILE", profile / "bonfire_state.json")
+        patch.setattr(bonfire, "STATE_FILE", state_path)
         patch.setattr(bonfire, "TENDER_CONFIGS", CONFIGS)
         patch.setattr(bonfire, "LOGIN_DISABLED", True)            # public pages only: never signs in
         patch.setattr(bonfire, "ProxyBudget", CanaryBudget)
@@ -125,10 +129,11 @@ def run(tmp_path_factory):
         os.environ.clear()
         os.environ.update(environment)
 
-    state_file = profile / "bonfire_state.json"
-    state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    saved = {link: entry["details"] for link, entry in state.get("urls", {}).items()
+             if isinstance(entry, dict) and isinstance(entry.get("details"), dict)}
     return {"portals": portals, "budget": budgets[-1] if budgets else None, "error": error,
-            "out_dir": out_dir, "profile": profile, "saved": state.get("details", {})}
+            "out_dir": out_dir, "profile": profile, "state_path": state_path, "saved": saved}
 
 
 def outcome_of(run, portal):
@@ -162,7 +167,6 @@ def test_bonfire_tender_pages(run, portal):
     counts = outcome["counts"]
     if not counts["loaded"] + counts["bot_check"] + counts["no_tender"]:
         pytest.skip(f"{portal}: no tender page was opened (no open tenders, or see test_bonfire_listing)")
-    # the scraper skipped this portal after its failed pages and moved on
     assert counts["loaded"], f"{portal}: no tender page read ({counts['bot_check']} bot-checked, {counts['no_tender']} failed)"
     saved = [entry for link, entry in run["saved"].items() if link.startswith(outcome["base_url"])]
     assert saved, f"{portal}: 'Open Date' is not where the scraper reads it - tender page layout changed"
@@ -170,20 +174,6 @@ def test_bonfire_tender_pages(run, portal):
     assert not missing, f"{portal}: fields no longer found on the tender page: {missing}"
     rows = pd.read_csv(run["out_dir"] / f"bonfire_{portal}_with_links.csv", dtype=str).fillna("")
     assert (rows["Open Date"] != "").sum() >= len(saved), f"{portal}: tenders that were read are missing from the CSV"
-
-
-def test_bonfire_moves_on_after_three_failed_pages(run):
-    """Three failed tender pages in a row and the scraper leaves the portal for this run."""
-    budget = run["budget"]
-    assert budget is not None and run["portals"], f"Bonfire: the scraper did not run ({run['error']})"
-    limit = budget.gate.page_limit
-    if not limit:
-        pytest.skip("BONFIRE_FAILED_PAGE_LIMIT=0: the scraper is set never to stop")
-    failed = {portal: outcome["counts"]["bot_check"] + outcome["counts"]["no_tender"]
-              for portal, outcome in run["portals"].items() if not outcome["counts"]["loaded"]}
-    over = {portal: count for portal, count in failed.items() if count > limit}
-    assert not over, f"Bonfire: more than {limit} failed pages were loaded on {over}"
-    assert all(count <= limit for count in budget.gate.failed_in_a_row.values())
 
 
 def test_bonfire_keeps_what_the_next_run_needs(run):
@@ -194,8 +184,9 @@ def test_bonfire_keeps_what_the_next_run_needs(run):
         assert run["saved"], "Bonfire: tender pages were read but none was saved for the next run"
     assert all(entry.get("open_date") for entry in run["saved"].values())
     profile = run["profile"]
+    assert run["state_path"].parent != profile                   # the URL db is not part of the profile
     if os.environ.get("BONFIRE_KEEP_PROFILE") == "1" or not (profile / "Default").is_dir():
         return
     kept = {path.name for path in profile.iterdir()} | {f"Default/{path.name}" for path in (profile / "Default").iterdir()}
-    assert kept <= {"Default", "bonfire_state.json", "Default/Cache", "Default/Code Cache"}, (
+    assert kept <= {"Default", "Default/Cache", "Default/Code Cache"}, (
         f"Bonfire: left in the browser profile besides the caches: {sorted(kept)}")
