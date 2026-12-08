@@ -1,5 +1,6 @@
 """
-Keeps the Bonfire scraper from visiting the same tender page again and again.
+Keeps the Bonfire scraper from visiting the same tender page again and again, and
+moves it to a new proxy session when the exit IP is the one being bot-checked.
 
 What the run logs showed (2026-12-02 to 2026-12-06, nine "Scrap Sites" runs):
 
@@ -22,9 +23,14 @@ What this module does about it:
                              again for 60 days; a failed one waits 24 h,
                              doubling to a week.  Entries not touched for 60
                              days are dropped, so the file stays clean.
-3. ``TrafficMeter``          adds up what the browser downloaded per host, so
+3. ``PageGate``              asks for a new proxy session (a new exit IP) when a
+                             portal's detail pages were bot-checked three times
+                             in a row: the check is tied to the exit IP.  The
+                             checked pages are not loaded again; the URL store
+                             is their retry.
+4. ``TrafficMeter``          adds up what the browser downloaded per host, so
                              the job log shows where the proxy data went.
-4. ``ProxyBudget``           ties these together for one run.
+5. ``ProxyBudget``           ties these together for one run.
 
 Failures never end a portal's run: every listing is still scraped, and the URL
 store is what limits repeat visits.
@@ -34,6 +40,11 @@ Environment (all optional):
                                (default 24, 0 = try every run)
   BONFIRE_URL_RETRY_MAX_HOURS  longest such wait as failures repeat (default 168)
   BONFIRE_REUSE_DETAILS        set to 0 to load every detail page every run
+  BONFIRE_FAILED_PAGE_LIMIT    bot checks in a row before a new proxy session is
+                               started (default 3, 0 = never swap)
+  BONFIRE_SESSION_SWAPS        new proxy sessions (exit IPs) per run (default 3)
+  BONFIRE_SESSION_SWAPS_PER_PORTAL  of those, how many one portal may use
+                               (default 1)
 """
 import fnmatch
 import json
@@ -249,6 +260,77 @@ class UrlStore:
             print(f"[bonfire] could not save {self.path.name}: {exc}")
 
 
+class PageGate:
+    """
+    Asks for a new proxy session when a portal's detail pages are bot-checked in a row.
+
+    A detail page either gave a tender (it has an open date) or it failed: a bot
+    check, a failed load, or a page without an open date.  Cloudflare's check is
+    tied to the exit IP, so after ``page_limit`` checks in a row ``wants_new_session``
+    asks for a new IPRoyal session (a new exit IP) and the portal goes on with its
+    next page.  Pages that failed in another way (did not load, no open date) say
+    nothing about the IP, so they never ask for one.  Each page is still loaded
+    once per run: the checked pages are not loaded again on the new IP, the URL
+    store holds them for the next run.
+
+    ``max_swaps`` new sessions per run, at most ``max_swaps_per_portal`` of them
+    for one portal.  ``page_limit=0`` switches this off: the session is never
+    swapped.
+    """
+
+    def __init__(self, page_limit=3, max_swaps=3, max_swaps_per_portal=1):
+        self.page_limit = max(0, page_limit)
+        self.max_swaps = max(0, max_swaps)
+        self.max_swaps_per_portal = max(0, max_swaps_per_portal)
+        self.checks_in_a_row = Counter()  # Cloudflare checks in a row, per portal
+        self.swaps = Counter()    # new proxy sessions started for a portal in this run
+        self.tenders_after_swap = Counter()  # tender pages read on a portal after its first swap
+        self.announced_no_swap = set()
+
+    @classmethod
+    def from_env(cls):
+        return cls(
+            page_limit=env_int("BONFIRE_FAILED_PAGE_LIMIT", 3),
+            max_swaps=env_int("BONFIRE_SESSION_SWAPS", 3),
+            max_swaps_per_portal=env_int("BONFIRE_SESSION_SWAPS_PER_PORTAL", 1),
+        )
+
+    def record(self, portal, got_tender, bot_check=False):
+        """One detail page: it gave a tender, or it failed (``bot_check``: it was Cloudflare's check)."""
+        if got_tender:
+            self.checks_in_a_row[portal] = 0
+            if self.swaps[portal]:
+                self.tenders_after_swap[portal] += 1
+        else:
+            self.checks_in_a_row[portal] = self.checks_in_a_row[portal] + 1 if bot_check else 0
+
+    def wants_new_session(self, portal):
+        """
+        True when the portal's last ``page_limit`` detail pages were all Cloudflare checks
+        and a new proxy session may still be started for it.  Pages that failed in another
+        way (did not load, no open date) say nothing about the exit IP, so they never
+        ask for one.
+        """
+        if not self.page_limit or self.checks_in_a_row[portal] < self.page_limit:
+            return False
+        if sum(self.swaps.values()) >= self.max_swaps:
+            reason = f"all {self.max_swaps} new proxy session(s) of this run are used"
+        elif self.swaps[portal] >= self.max_swaps_per_portal:
+            reason = f"it had {self.swaps[portal]} new proxy session(s) already"
+        else:
+            return True
+        if portal not in self.announced_no_swap:
+            self.announced_no_swap.add(portal)
+            print(f"[bonfire] {portal}: {self.checks_in_a_row[portal]} bot checks in a row, "
+                  f"no new proxy session ({reason})")
+        return False
+
+    def new_session(self, portal):
+        """A new exit IP for ``portal``: the checks so far were the old IP's, so start counting again."""
+        self.swaps[portal] += 1
+        self.checks_in_a_row[portal] = 0
+
+
 def _megabytes(size):
     return f"{size / MEGABYTE:.2f} MB"
 
@@ -332,6 +414,11 @@ class TrafficMeter:
         except Exception:
             pass
 
+    def new_browser(self):
+        """The browser was started again: drop requests the old one left unfinished (ids start over)."""
+        self._host_of.clear()
+        self._from_cache.clear()
+
     def count_request(self, url):
         """One request seen by the browser-wide handler (this one includes other-site frames)."""
         try:
@@ -383,6 +470,7 @@ class ProxyBudget:
             retry_hours=env_int("BONFIRE_URL_RETRY_HOURS", 24),
             max_retry_hours=env_int("BONFIRE_URL_RETRY_MAX_HOURS", 168),
         )
+        self.gate = PageGate.from_env()
         self.meter = TrafficMeter(bypass_patterns, uses_proxy)
         self.counts = Counter()
         self._announced = set()
@@ -411,4 +499,10 @@ class ProxyBudget:
             f"{counts['skipped']} not loaded (waiting before a retry)",
             f"Unique URLs in the local db: {len(self.store.urls)}",
         ]
+        gate = self.gate
+        if gate.swaps:
+            lines.append(f"New proxy sessions after {gate.page_limit} bot checks in a row: "
+                         f"{sum(gate.swaps.values())} (" + ", ".join(
+                             f"{portal} x{count}, {gate.tenders_after_swap[portal]} tender page(s) read after"
+                             for portal, count in sorted(gate.swaps.items())) + ")")
         return lines + self.meter.report()

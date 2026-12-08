@@ -96,13 +96,28 @@ What the scraper does now (`lib/bonfire_budget.py`):
   doubling with each further failure up to a week. Failures no longer end a portal's
   run: every tender in the listing is still attempted, and the URL db is what limits
   repeat visits.
+- **Swaps the proxy session after three bot checks in a row.** When three failed pages
+  in a row were all Cloudflare's check, the check is tied to the exit IP, so the
+  scraper moves to a new IPRoyal session id (a new exit IP) and goes on with the
+  portal's next page. The listing and the rows read so far stay in memory, so the
+  listing is not loaded again. Each page is still loaded once per run: the checked
+  pages are not loaded again on the new IP, the URL db holds them for the next run
+  like any failed page. So there is no swap when the checks were on a portal's last
+  pages: nothing would be left to load. Chrome is restarted on the same profile for
+  this, because a running Chrome keeps the old proxy login (and its connections to
+  the proxy) and would never send the new session id. Between the two sessions the
+  profile is reduced to its caches, as between runs, so the new IP shows no cookie
+  issued to the old one. A portal gets one new session per run and a run three in
+  all. Failed loads and pages without an open date never swap: they say nothing
+  about the IP. Without IPRoyal there is no IP to change, so nothing is swapped.
 - **Keeps only the caches of the browser profile.** Cookies and site storage are
   the part of a profile a website sees. Every run leaves through a different proxy
   address, so the saved profile showed Cloudflare cookies issued to another
   address. Only `Default/Cache` and `Default/Code Cache` are kept now.
 - **Reports the traffic.** Each run prints a "Proxy usage report" (also on the run's
-  summary page): pages read, bot-checked, reused and skipped, and megabytes per
-  host. Frames from other sites (Cloudflare's widget) are counted as requests but
+  summary page): pages read, bot-checked, reused and skipped, the new proxy
+  sessions and how many tender pages each portal gave after its swap, and
+  megabytes per host. Frames from other sites (Cloudflare's widget) are counted as requests but
   not measured, so read the megabytes as a lower bound. Nothing is capped: the
   report only shows what was used.
 - **Commits the db from the workflow.** After the scrape, the Bonfire job of
@@ -114,8 +129,11 @@ What the scraper does now (`lib/bonfire_budget.py`):
 | --- | --- | --- |
 | `BONFIRE_URL_RETRY_HOURS` | `24` | Wait after a failed page before that URL is tried again (`0` = try every run) |
 | `BONFIRE_URL_RETRY_MAX_HOURS` | `168` | The longest such wait as failures repeat |
+| `BONFIRE_FAILED_PAGE_LIMIT` | `3` | Bot checks in a row before the scraper moves to a new proxy session (`0` = never swap) |
 | `BONFIRE_REUSE_DETAILS` | on | `0` loads every detail page on every run, as before |
 | `BONFIRE_KEEP_PROFILE` | off | `1` keeps the whole browser profile between runs, as before |
+| `BONFIRE_SESSION_SWAPS` | `3` | New proxy sessions (exit IPs) per run (`0` = never swap) |
+| `BONFIRE_SESSION_SWAPS_PER_PORTAL` | `1` | How many of those one portal may use |
 
 ### Bonfire live check
 

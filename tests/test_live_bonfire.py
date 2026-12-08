@@ -94,12 +94,12 @@ def run(tmp_path_factory):
 
     scrape_portal = bonfire.fetch_single_tender
 
-    async def watched(tab, config, budget):
+    async def watched(tab, config, budget, **kwargs):
         listing_file = out_dir / f"{config['city_name']}_bonfire.html"
         listing_file.unlink(missing_ok=True)                      # three portals share a city name
         before = Counter(budget.counts)
         try:
-            await scrape_portal(tab, config, budget)
+            await scrape_portal(tab, config, budget, **kwargs)
         finally:
             portals[portal_name(config)] = {
                 "counts": Counter(budget.counts) - before,
@@ -175,6 +175,17 @@ def test_bonfire_tender_pages(run, portal):
     rows = pd.read_csv(run["out_dir"] / f"bonfire_{portal}_with_links.csv", dtype=str).fillna("")
     assert (rows["Open Date"] != "").sum() >= len(saved), f"{portal}: tenders that were read are missing from the CSV"
 
+
+def test_bonfire_swaps_within_the_limits(run):
+    """
+    A portal whose pages are bot-checked three times in a row moves to a new proxy
+    session (only with BONFIRE_LIVE_USE_PROXY=1) while the run has swaps left.  A
+    failure never ends a portal's run in this scraper: the URL db limits repeats.
+    """
+    budget = run["budget"]
+    assert budget is not None and run["portals"], f"Bonfire: the scraper did not run ({run['error']})"
+    assert sum(budget.gate.swaps.values()) <= budget.gate.max_swaps
+    assert all(count <= budget.gate.max_swaps_per_portal for count in budget.gate.swaps.values())
 
 def test_bonfire_keeps_what_the_next_run_needs(run):
     """Tenders that were read are saved for the next run; of the browser profile only the caches stay."""
