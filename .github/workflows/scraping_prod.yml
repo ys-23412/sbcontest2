@@ -1,6 +1,22 @@
 name: Scrap Sites
 on:
   workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Start date in PST (YYYY-MM-DD, inclusive). Leave blank for today in PST."
+        required: false
+        type: string
+        default: ""
+      end_date:
+        description: "End date in PST (YYYY-MM-DD, inclusive). Leave blank to match start_date (or today in PST)."
+        required: false
+        type: string
+        default: ""
+      force_rescrape:
+        description: "Force re-scrape for matching dates (ignores budget & state backoff/cache)"
+        required: false
+        type: boolean
+        default: false
   schedule:
     # 8:30 AM PST (16:30 UTC)
     # 12:30 PM PST (20:30 UTC)
@@ -31,14 +47,91 @@ env:
     DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
 
 jobs:
+  # Convert PST (UTC-8) manual/scheduled dates into UTC-adjusted windows for all jobs
+  resolve-dates:
+    runs-on: ubuntu-latest
+    outputs:
+      start_date_pst: ${{ steps.dates.outputs.start_date_pst }}
+      end_date_pst: ${{ steps.dates.outputs.end_date_pst }}
+      start_utc: ${{ steps.dates.outputs.start_utc }}
+      end_utc: ${{ steps.dates.outputs.end_utc }}
+      end_utc_exclusive: ${{ steps.dates.outputs.end_utc_exclusive }}
+      utc_start_date: ${{ steps.dates.outputs.utc_start_date }}
+      utc_end_date: ${{ steps.dates.outputs.utc_end_date }}
+      force_rescrape: ${{ steps.dates.outputs.force_rescrape }}
+    steps:
+      - name: Resolve PST date range and convert to UTC
+        id: dates
+        env:
+          INPUT_START_DATE: ${{ github.event.inputs.start_date }}
+          INPUT_END_DATE: ${{ github.event.inputs.end_date }}
+          INPUT_FORCE_RESCRAPE: ${{ github.event.inputs.force_rescrape }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from datetime import date, datetime, time, timedelta, timezone
+
+          PST = timezone(timedelta(hours=-8), name="PST")
+          today_pst = datetime.now(PST).date()
+
+          raw_start = os.environ.get("INPUT_START_DATE", "").strip()
+          raw_end = os.environ.get("INPUT_END_DATE", "").strip()
+          raw_force = os.environ.get("INPUT_FORCE_RESCRAPE", "").strip().lower()
+
+          start_pst = date.fromisoformat(raw_start) if raw_start else today_pst
+          end_pst = date.fromisoformat(raw_end) if raw_end else start_pst
+          if end_pst < start_pst:
+              raise SystemExit(f"Invalid date range: end_date ({end_pst}) is before start_date ({start_pst}).")
+
+          start_utc = datetime.combine(start_pst, time.min, tzinfo=PST).astimezone(timezone.utc)
+          end_utc = datetime.combine(end_pst, time(23, 59, 59), tzinfo=PST).astimezone(timezone.utc)
+          end_utc_exclusive = datetime.combine(end_pst + timedelta(days=1), time.min, tzinfo=PST).astimezone(timezone.utc)
+          force_rescrape = "true" if raw_force in ("true", "1", "yes") else "false"
+
+          outputs = {
+              "start_date_pst": start_pst.isoformat(),
+              "end_date_pst": end_pst.isoformat(),
+              "start_utc": start_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "end_utc": end_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "end_utc_exclusive": end_utc_exclusive.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "utc_start_date": start_utc.date().isoformat(),
+              "utc_end_date": end_utc.date().isoformat(),
+              "force_rescrape": force_rescrape,
+          }
+
+          gh_out = os.environ["GITHUB_OUTPUT"]
+          with open(gh_out, "a", encoding="utf-8") as fh:
+              for key, val in outputs.items():
+                  fh.write(f"{key}={val}\n")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(
+                      "### Scrape Date Window (PST -> UTC)\n"
+                      f"- **PST Range:** `{outputs['start_date_pst']}` to `{outputs['end_date_pst']}`\n"
+                      f"- **UTC Window:** `{outputs['start_utc']}` to `{outputs['end_utc']}`\n"
+                      f"- **Force Rescrape:** `{outputs['force_rescrape']}`\n\n"
+                  )
+          print("Resolved scrape window:", outputs)
+          PY
+
   # JOB 1: Camofox Dev Tenders
   bonfire-tenders:
+    needs: resolve-dates
     runs-on: ubuntu-latest
     # The Bonfire URL db is committed back to the branch at the end of the run
     permissions:
       contents: write
     # Job-specific Environment Variables
     env:
+      SCRAPE_START_DATE: ${{ needs.resolve-dates.outputs.start_date_pst }}
+      SCRAPE_END_DATE: ${{ needs.resolve-dates.outputs.end_date_pst }}
+      SCRAPE_START_UTC: ${{ needs.resolve-dates.outputs.start_utc }}
+      SCRAPE_END_UTC: ${{ needs.resolve-dates.outputs.end_utc }}
+      SCRAPE_END_UTC_EXCLUSIVE: ${{ needs.resolve-dates.outputs.end_utc_exclusive }}
+      SCRAPE_TIMEZONE: PST
+      FORCE_RESCRAPE: ${{ needs.resolve-dates.outputs.force_rescrape }}
       EMAIL: ${{ secrets.TENDER_YS_EMAIL }}
       PASSWORD: ${{ secrets.TENDER_YS_PASSWORD }}
       TENDER_BASE_SAANICH_URL: ${{ secrets.TENDER_BASE_SAANICH_URL }}
@@ -207,7 +300,16 @@ jobs:
 
   # JOB 2: Dev Bids and Tenders
   bids-and-tenders:
+    needs: resolve-dates
     runs-on: ubuntu-latest
+    env:
+      SCRAPE_START_DATE: ${{ needs.resolve-dates.outputs.start_date_pst }}
+      SCRAPE_END_DATE: ${{ needs.resolve-dates.outputs.end_date_pst }}
+      SCRAPE_START_UTC: ${{ needs.resolve-dates.outputs.start_utc }}
+      SCRAPE_END_UTC: ${{ needs.resolve-dates.outputs.end_utc }}
+      SCRAPE_END_UTC_EXCLUSIVE: ${{ needs.resolve-dates.outputs.end_utc_exclusive }}
+      SCRAPE_TIMEZONE: PST
+      FORCE_RESCRAPE: ${{ needs.resolve-dates.outputs.force_rescrape }}
     steps:
       - uses: actions/checkout@v4
 
@@ -260,7 +362,16 @@ jobs:
 
   # JOB 3: Scrap CRD Website Dev
   scrape-crd:
+    needs: resolve-dates
     runs-on: ubuntu-latest
+    env:
+      SCRAPE_START_DATE: ${{ needs.resolve-dates.outputs.start_date_pst }}
+      SCRAPE_END_DATE: ${{ needs.resolve-dates.outputs.end_date_pst }}
+      SCRAPE_START_UTC: ${{ needs.resolve-dates.outputs.start_utc }}
+      SCRAPE_END_UTC: ${{ needs.resolve-dates.outputs.end_utc }}
+      SCRAPE_END_UTC_EXCLUSIVE: ${{ needs.resolve-dates.outputs.end_utc_exclusive }}
+      SCRAPE_TIMEZONE: PST
+      FORCE_RESCRAPE: ${{ needs.resolve-dates.outputs.force_rescrape }}
     steps:
       - uses: actions/checkout@v4
 
