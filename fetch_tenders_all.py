@@ -22,7 +22,6 @@ from pydoll.protocol.fetch.events import FetchEvent, RequestPausedEvent
 from pydoll.protocol.network.events import NetworkEvent
 from pydoll.protocol.fetch.types import AuthChallengeResponseType
 from pydoll.commands import FetchCommands
-import random
 import string
 
 from lib.bonfire_budget import ProxyBudget, looks_like_bot_check
@@ -103,9 +102,11 @@ def ensure_profile_dir(profile_dir=None):
 # Global variable to track login status across different portal attempts
 LOGIN_DISABLED = True
 
+
 def generate_session_id(length=8):
     characters = string.ascii_letters + string.digits
     return ''.join(random.choices(characters, k=length))
+
 
 async def action_scroll_and_hover(tab: Tab):
     """Simulates a user scrolling and moving the mouse naturally."""
@@ -116,11 +117,13 @@ async def action_scroll_and_hover(tab: Tab):
         await asyncio.sleep(random.uniform(0.8, 1.5))
     await tab.mouse.move(random.randint(100, 700), random.randint(100, 500), humanize=True)
 
+
 async def action_random_drag(tab: Tab):
     """Simulates accidental or incidental mouse drags/selection."""
     print("Executing: Random Drag")
     await tab.mouse.drag(100, 200, 400, 300, humanize=True)
     await asyncio.sleep(random.uniform(1.0, 2.0))
+
 
 async def action_reading_pause(tab: Tab):
     """Simulates a user stopping to read content."""
@@ -128,12 +131,14 @@ async def action_reading_pause(tab: Tab):
     await tab.mouse.move(500, 300, humanize=True)
     await asyncio.sleep(random.uniform(3.0, 5.0))
 
+
 async def action_hesitant_scroll(tab: Tab):
     """Simulates scrolling down then back up slightly."""
     print("Executing: Hesitant Scroll")
     await tab.scroll.by(ScrollPosition.DOWN, 600, smooth=True)
     await asyncio.sleep(1)
     await tab.scroll.by(ScrollPosition.UP, 200, smooth=True)
+
 
 async def action_wide_mouse_sweep(tab):
     """Simulates a user moving the mouse across the screen arbitrarily."""
@@ -143,7 +148,7 @@ async def action_wide_mouse_sweep(tab):
         start_x, end_x = random.randint(10, 200), random.randint(700, 1100)
     else:
         start_x, end_x = random.randint(700, 1100), random.randint(10, 200)
-        
+
     start_y = random.randint(50, 800)
     end_y = random.randint(50, 800)
 
@@ -152,14 +157,15 @@ async def action_wide_mouse_sweep(tab):
     await tab.mouse.move(end_x, end_y, humanize=True)
     await asyncio.sleep(random.uniform(0.5, 1.5))
 
+
 async def action_micro_clicks(tab):
     """Simulates distracted clicking in neutral 'dead' areas with heavy cursor jitter."""
     print("Executing: Micro Clicks")
-    
+
     # Target "dead" margin areas (far left/right or extreme top/bottom)
     x = random.choice([random.randint(10, 150), random.randint(850, 1100)])
     y = random.choice([random.randint(10, 150), random.randint(600, 900)])
-    
+
     await tab.mouse.move(x, y, humanize=True)
     await asyncio.sleep(random.uniform(0.3, 1.0))
 
@@ -168,64 +174,68 @@ async def action_micro_clicks(tab):
         # Apply a tiny bit of jitter between clicks (like a shaky hand)
         x += random.randint(-4, 4)
         y += random.randint(-4, 4)
-        await tab.mouse.move(x, y, humanize=False) # Skip humanize for micro pixel shifts
-        
+        await tab.mouse.move(x, y, humanize=False)  # Skip humanize for micro pixel shifts
+
         # await tab.mouse.click() # Actually execute the click!
-        
+
         # Sometime double click fast, sometimes pause
         await asyncio.sleep(random.uniform(0.05, 0.4))
+
+
 # --- Helper Function (Unchanged) ---
 async def action_read_and_highlight(tab: Tab):
     """Simulates a user highlighting a line of text while reading it."""
     print("Executing: Read and Highlight")
-    
+
     # Pick a starting point vaguely in the central content area
     start_x = random.randint(200, 500)
     start_y = random.randint(300, 600)
-    
+
     # Move to the start of the "sentence"
     await tab.mouse.move(start_x, start_y, humanize=True)
     await asyncio.sleep(random.uniform(0.5, 1.0))
-    
+
     # Drag horizontally to the right, simulating highlighting text
     drag_length = random.randint(150, 450)
     # Add a slight vertical drift to mimic an imperfect human hand dragging across a line
-    end_y = start_y + random.randint(-10, 10) 
-    
+    end_y = start_y + random.randint(-10, 10)
+
     await tab.mouse.drag(start_x, start_y, start_x + drag_length, end_y, humanize=True)
-    
+
     # Pause as if finishing reading the highlighted block
     await asyncio.sleep(random.uniform(2.0, 4.0))
-    
+
     # "Clear" the highlight by clicking nearby in a neutral space
     clear_x = start_x + drag_length + random.randint(20, 80)
     clear_y = end_y + random.randint(20, 80)
     await tab.mouse.move(clear_x, clear_y, humanize=True)
-    
+
     # Assuming your tab object has a click method to clear the selection
     # await tab.mouse.click()
+
 
 async def action_tab_switch_hesitation(tab: Tab):
     """Simulates moving toward the browser tabs/URL bar, then changing mind."""
     print("Executing: Tab Switch Hesitation")
-    
+
     # Start somewhere in the middle of the screen
     await tab.mouse.move(random.randint(300, 800), random.randint(300, 600), humanize=True)
     await asyncio.sleep(random.uniform(0.2, 0.5))
-    
+
     # Move rapidly to the very top edge of the screen (tab/menu bar area)
     target_x = random.randint(100, 900)
-    target_y = random.randint(5, 40) 
-    
+    target_y = random.randint(5, 40)
+
     await tab.mouse.move(target_x, target_y, humanize=True)
-    
+
     # Hesitate at the top as if reading a notification or thinking
     await asyncio.sleep(random.uniform(0.8, 2.0))
-    
+
     # "Nevermind" - move back down into the main content area
     return_x = target_x + random.randint(-150, 150)
     return_y = random.randint(250, 600)
     await tab.mouse.move(return_x, return_y, humanize=True)
+
 
 async def perform_human_loop(tab: Tab, selector: str, max_attempts=2):
     """Loops through human actions until the selector is found."""
@@ -235,12 +245,12 @@ async def perform_human_loop(tab: Tab, selector: str, max_attempts=2):
         action_read_and_highlight, action_tab_switch_hesitation
     ]
     random.shuffle(actions)
-    
+
     for i in range(min(max_attempts, len(actions))):
         try:
             # Execute a random unique action
             await actions[i](tab)
-            
+
             # Check if element exists
             print(f"Check {i+1}: Looking for selector...")
             found = await tab.query(selector, timeout=3, raise_exc=False)
@@ -251,8 +261,9 @@ async def perform_human_loop(tab: Tab, selector: str, max_attempts=2):
             base_dir = os.getenv('BASE_DIR', "screenshots")
             print(f"Action {i} failed: {e}")
             await tab.take_screenshot(f'{base_dir}/action_error_{i}.png')
-            
+
     return False
+
 
 # This function works on the parsed HTML (soup) and does not need modification.
 def get_tag_on_details_page(soup, labelText="Project Description:"):
@@ -278,7 +289,7 @@ def get_tag_on_details_page(soup, labelText="Project Description:"):
         if parent_element:
             parent_full_text = parent_element.get_text(strip=True)
             b_tag_actual_text = found_b_tag.get_text(strip=True)
-            
+
             if parent_full_text.startswith(b_tag_actual_text):
                 project_text = parent_full_text[len(b_tag_actual_text):].strip()
 
@@ -294,14 +305,14 @@ def get_tag_on_details_page(soup, labelText="Project Description:"):
                     candidate_text = next_sibling.string
                     if candidate_text:
                         project_text = candidate_text.strip()
-                elif hasattr(next_sibling, 'get_text'): # It's a tag
+                elif hasattr(next_sibling, 'get_text'):  # It's a tag
                     project_text = next_sibling.get_text(strip=True)
         if not project_text:
             return ""
         return project_text
     else:
         # print(f"Could not find the '{labelText}' tag.") # Optional for debugging
-        return "" # Return empty if the label itself is not found
+        return ""  # Return empty if the label itself is not found
 
 
 def tender_row(row, full_link, saved=None):
@@ -326,17 +337,37 @@ def tender_row(row, full_link, saved=None):
     ]
 
 
-async def leave_page(tab: Tab):
-    """Leave a bot-check page so it stops downloading through the proxy while the scraper moves on."""
-    try:
-        await tab.go_to('about:blank', timeout=10)
-    except Exception as e:
-        print(f"Could not leave the page: {e}")
+def _has_listing_markers(html):
+    """Return True if the HTML already contains Bonfire DataTables listing elements."""
+    if not html:
+        return False
+    soup = BeautifulSoup(html, 'html.parser')
+    return bool(
+        soup.find('div', class_='dataTables_scroll')
+        or soup.find('div', id=lambda x: x and x.endswith('_wrapper'))
+        or soup.find('div', class_='dataTables_scrollHead')
+        or soup.find('div', class_='dataTables_scrollBody')
+    )
+
+
+def _has_tender_markers(html):
+    """Return True if the HTML already contains Bonfire tender detail elements."""
+    if not html:
+        return False
+    soup = BeautifulSoup(html, 'html.parser')
+    if soup.find('div', class_='projectDetailContainer'):
+        return True
+    labels = ("Type:", "Project Description:", "Open Date:", "Close Date:", "Days Left:", "Contact Information:")
+    if soup.find(lambda tag: tag.name == 'b' and tag.get_text(strip=True).startswith(labels)):
+        return True
+    if soup.find(string=lambda text: text and "Open Date" in text):
+        return True
+    return False
 
 
 async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None, session=None):
     """
-    Asynchronously navigates to a URL using a given Camoufox browser instance,
+    Asynchronously navigates to a URL using a given browser tab,
     retrieves the inner HTML, and scrapes tender data.
 
     Args:
@@ -344,8 +375,9 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
         config (dict): A dictionary containing 'base_url', 'csv_file_name', and 'city_name'.
         budget (ProxyBudget): the URL wait rule, the session-swap rule and the traffic meter.
         session (BrowserSession): optional. When a portal answers three detail pages in a row
-            with Cloudflare's check, the scrape moves to a new proxy session (a new exit IP)
-            through it and goes on with the same listing's next pages in the new tab.
+            with Cloudflare's check and fails to scrape them, the scrape moves to a new proxy
+            session (a new exit IP) through it and goes on with the same listing's next pages
+            in the new tab.
     """
 
     global LOGIN_DISABLED
@@ -379,7 +411,7 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
             login_element = await tab.query('//*[text()="Log In"]', raise_exc=False, timeout=5)
             register_element = await tab.query('//*[text()="Register"]', raise_exc=False, timeout=5)
         except Exception as e:
-            login_element = None 
+            login_element = None
             register_element = None
         try:
             euna_supplier_network = await tab.query('//*[text()="My Euna Supplier Network]"', timeout=5, raise_exc=False)
@@ -396,7 +428,6 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
             url_result = await tab.execute_script('window.location.href', return_by_value=True)
             href = url_result.get('result', {}).get('value', '')
             try:
-                pass
                 if "login" in href or login_flag:
                     if not LOGIN_DISABLED:
                         # go to login page
@@ -407,39 +438,40 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                         await email_input.type_text(EMAIL, humanize=True)
                         submit_btn = await tab.find(tag_name="button", type="submit", timeout=5)
                         await submit_btn.click()
-            
-                        await asyncio.sleep(6) # Wait for password field to appear
-    
+
+                        await asyncio.sleep(6)  # Wait for password field to appear
+
                         print("Entering password...")
                         pass_input = await tab.find(tag_name="input", type="password", timeout=10)
                         await pass_input.type_text(PASSWORD, humanize=True)
                         submit_btn_pass = await tab.find(tag_name="button", type="submit", timeout=5)
                         await submit_btn_pass.click()
-    
+
                         print("Login submitted. Waiting for opportunities page...")
-                        LOGIN_DISABLED = True # Global flag: Don't try again for other portals
+                        LOGIN_DISABLED = True  # Global flag: Don't try again for other portals
                 else:
                     # await page.screenshot(path=f"{base_dir}/{CITY_NAME}_no_login.png")
                     print(f"The current page for {CITY_NAME} is not a login page (or 'login' is not in the URL). Assuming already logged in or direct access.")
             except Exception as e:
                 traceback.print_exc()
-                LOGIN_DISABLED = True # Global flag: Don't try again for other portals
+                LOGIN_DISABLED = True  # Global flag: Don't try again for other portals
                 await tab.go_to(initial_url)
                 print(f"Failed to login for {CITY_NAME}. Skipping.")
-            # Log In look to element Log In, if so, set login flag to true
+
             await asyncio.sleep(random.uniform(4, 5))
             page_source = await tab.page_source()
+
+            # Note whether a bot check was seen, but never leave the page; wait briefly if
+            # the listing hasn't rendered yet, then attempt to scrape regardless.
+            listing_bot_check = looks_like_bot_check(page_source)
+            if listing_bot_check:
+                print(f"Bot check detected on listing for {CITY_NAME}; staying on page and attempting to scrape.")
+                if not _has_listing_markers(page_source):
+                    await asyncio.sleep(random.uniform(3, 5))
+                    page_source = await tab.page_source()
+
             with open(f"{base_dir}/{CITY_NAME}_bonfire.html", "w", encoding='utf-8', errors='ignore') as f:
                 f.write(page_source)
-
-            if looks_like_bot_check(page_source):
-                # No table to read, and every further page on this portal would be checked too.
-                budget.counts['listing_bot_check'] += 1
-                budget.meter.add_to_bucket('bot check', bytes_before_listing)
-                print(f"Bot check instead of the listing for {CITY_NAME}. Leaving this portal for a later run.")
-                await leave_page(tab)
-                return
-            budget.meter.add_to_bucket('listing', bytes_before_listing)
 
             # --- 2. Scrape the Main Table ---
             print(f"Parsing opportunities table for {CITY_NAME}...")
@@ -472,14 +504,32 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                     for row_tr in tbody.find_all('tr'):
                         cells_td = row_tr.find_all('td')
                         row_data = [cell.get_text(separator=' ', strip=True) for cell in cells_td]
-                        
+
                         # Special handling for the last cell to get the href
                         if cells_td:
                             link_tag = cells_td[-1].find('a')
                             row_data[-1] = link_tag['href'] if link_tag and link_tag.has_attr('href') else None
-                        
+
                         if len(row_data) == len(header_list):
                             all_rows_data.append(row_data)
+
+            listing_scraped = bool(
+                all_rows_data
+                or body_table_soup
+                or header_table_soup
+                or (table_wrapper and table_wrapper.find('table'))
+            )
+
+            # Label the listing page based on whether scraping actually worked, not just on
+            # the initial bot-check check.
+            if listing_bot_check and not listing_scraped:
+                budget.counts['listing_bot_check'] += 1
+                budget.meter.add_to_bucket('bot check', bytes_before_listing)
+                print(f"Bot check blocked the listing for {CITY_NAME}; no listing table found.")
+            else:
+                if listing_bot_check and listing_scraped:
+                    print(f"Note: bot check seen on listing for {CITY_NAME}, but scraping worked; labeling page as 'listing'.")
+                budget.meter.add_to_bucket('listing', bytes_before_listing)
 
             if not all_rows_data:
                 print(f"No data rows found in the table for {CITY_NAME}.")
@@ -491,14 +541,13 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                 # --- FILTERING LOGIC START ---
                 # Combine statuses into a regex pattern separated by '|' (OR)
                 exclude_pattern = 'closed|cancelled|awarded'
-                
+
                 # Filter out rows where 'Status' matches the pattern (case-insensitive)
                 # The ~ operator inverts the boolean mask (keeps what DOES NOT match)
                 # we have past opportunities table, completely pointless to parse it
                 content_df = content_df[~content_df['Status'].str.contains(exclude_pattern, case=False, na=False)]
-                
-                print(f"Filtered DataFrame: {len(content_df)} active opportunities remaining.")
 
+                print(f"Filtered DataFrame: {len(content_df)} active opportunities remaining.")
 
             # --- 3. Scrape Detail Pages ---
             project_data = []
@@ -522,8 +571,8 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                         project_data.append(tender_row(row, full_link))
                         continue
                     if session is not None and session.can_swap and budget.gate.wants_new_session(PORTAL):
-                        # The last three pages were all Cloudflare's check: it is the exit IP that is
-                        # being checked. Load this page through a new one instead of staying on it.
+                        # The last three pages were blocked by Cloudflare's check: it is the exit IP
+                        # that is being checked. Load this page through a new one instead of staying on it.
                         # The listing and the rows read so far stay in memory, so the listing is
                         # not loaded again. The checked pages are not loaded again either: every
                         # page is loaded once per run, and the URL db is their retry.
@@ -548,47 +597,36 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                             portal_loads += 1
                             await tab.go_to(full_link)
                             await asyncio.sleep(random.uniform(3, 4))
-                        # dont need the human loop
-                        # selector = "//body"
-                        # await perform_human_loop(tab, selector, 1)
-                        # print(f"Failed to solve captcha challenge for detail page {full_link}. Skipping.")
+
                         new_page_source = await tab.page_source()
+                        # Note if a bot check appeared, but stay on the page and attempt to scrape.
+                        saw_bot_check = looks_like_bot_check(new_page_source)
+                        if saw_bot_check:
+                            print(f"Bot check detected on tender page for {CITY_NAME}: {full_link} — staying on page and attempting to scrape.")
+                            if not _has_tender_markers(new_page_source):
+                                await asyncio.sleep(random.uniform(4, 6))
+                                new_page_source = await tab.page_source()
+
                         with open(f"{base_dir}/{CITY_NAME}_tender_scrap_{index}.html", "w", encoding='utf-8', errors='ignore') as f:
                             f.write(new_page_source)
 
-                        # Take screenshot and get page source
+                        # Take screenshot
                         screenshot_path = f"{base_dir}/{CITY_NAME}_tender_{index}.png"
                         await tab.take_screenshot(path=screenshot_path)
 
-                        if looks_like_bot_check(new_page_source):
-                            # Not a tender page. Remember the failed visit so this URL waits
-                            # before it is tried again, and count the check: three in a row
-                            # move the scrape to a new proxy session. The rest of the portal
-                            # is still scraped.
-                            budget.store.record_visit(full_link)
-                            budget.gate.record(PORTAL, got_tender=False, bot_check=True)
-                            budget.counts['bot_check'] += 1
-                            budget.meter.add_to_bucket('bot check', bytes_before_page)
-                            print(f"Bot check instead of the tender page for {CITY_NAME}: {full_link}")
-                            project_data.append(tender_row(row, full_link))
-                            await leave_page(tab)
-                            continue
-
-                        # Parse details from the new page
+                        # Parse details from the page
                         detail_soup = BeautifulSoup(new_page_source, 'html.parser')
-                        
-                        type_text = get_tag_on_details_page(detail_soup, labelText = "Type:")
-                        project_description = get_tag_on_details_page(detail_soup, labelText = "Project Description:")
-                        open_date = get_tag_on_details_page(detail_soup, labelText = "Open Date:")
-                        close_date = get_tag_on_details_page(detail_soup, labelText = "Close Date:")
-                        days_left = get_tag_on_details_page(detail_soup, labelText = "Days Left:")
-                        contact_information = get_tag_on_details_page(detail_soup, labelText = "Contact Information:")
+
+                        type_text = get_tag_on_details_page(detail_soup, labelText="Type:")
+                        project_description = get_tag_on_details_page(detail_soup, labelText="Project Description:")
+                        open_date = get_tag_on_details_page(detail_soup, labelText="Open Date:")
+                        close_date = get_tag_on_details_page(detail_soup, labelText="Close Date:")
+                        days_left = get_tag_on_details_page(detail_soup, labelText="Days Left:")
+                        contact_information = get_tag_on_details_page(detail_soup, labelText="Contact Information:")
 
                         status_val = row.get('Status')
                         ref_val = row.get('Ref. #')
                         project_val = row.get('Project')
-                        new_page_source = await tab.page_source()
-                        detail_soup = BeautifulSoup(new_page_source, 'html.parser')
 
                         # Mechanism 2: Fallback to checking the new div-based layout inside the details page
                         project_container = detail_soup.find('div', class_='projectDetailContainer')
@@ -596,18 +634,18 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                             # Build a dictionary of all available fields from the container
                             div_data = {}
                             sections = project_container.find_all('div', class_='modalSection projectDetailSection')
-                            
+
                             for section in sections:
                                 b_tag = section.find('b')
                                 if b_tag:
                                     # Extract Key (e.g., "Open Date") and remove trailing colon
                                     key = b_tag.get_text(strip=True).rstrip(':')
-                                    
+
                                     # Extract Value by stripping the <b> tag's text out of the full section text
                                     full_text = section.get_text(separator=' ', strip=True)
                                     b_text = b_tag.get_text(separator=' ', strip=True)
                                     value = full_text.replace(b_text, '', 1).strip()
-                                    
+
                                     div_data[key] = value
 
                             # Fill in any missing details from Mechanism 1 using the extracted div_data
@@ -617,17 +655,18 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                             if not close_date: close_date = div_data.get('Close Date')
                             if not days_left: days_left = div_data.get('Days Left')
                             if not contact_information: contact_information = div_data.get('Contact Information')
-                            
+
                             # Fill in row values if they were missing from the initial main table scrape
                             if not status_val: status_val = div_data.get('Status')
                             if not ref_val: ref_val = div_data.get('Ref. #')
                             if not project_val: project_val = div_data.get('Project')
+
                         # Only an open date read from the tender's own fields is worth remembering;
                         # the fallbacks below can pick up any date on any page.
                         open_date_from_fields = open_date
+
                         # Mechanism 3: Final emergency fallback for open_date
-                        new_page_source = await tab.page_source()
-                        detail_soup = BeautifulSoup(new_page_source, 'html.parser')
+                        open_date_element = None
                         if not open_date:
                             # Search the entire soup for an element containing "Open Date:"
                             open_date_element = detail_soup.find(string=lambda text: text and "Open Date" in text)
@@ -638,16 +677,29 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                                 # Strip out the "Open Date:" label to isolate just the date value
                                 open_date = parent_text.replace("Open Date:", "").strip()
 
-                        if not open_date:
+                        still_bot_check = looks_like_bot_check(new_page_source)
+                        has_tender_structure = bool(
+                            project_container
+                            or open_date_from_fields
+                            or open_date_element
+                            or type_text
+                            or project_description
+                            or close_date
+                            or days_left
+                            or contact_information
+                        )
+
+                        # Do not run raw-HTML date regex on a page that still looks like a bot check
+                        # and contains no tender structure, or JS/challenge strings may match as dates.
+                        if not open_date and (not still_bot_check or has_tender_structure):
                             date_pattern = r"(\b\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?,? \d{4}(?:,?\s+\d{1,2}:\d{2}(?::\d{2})?\s*[AP]M\s*[A-Z]{1,5})?\b)"
                             all_matches = re.findall(date_pattern, new_page_source, re.IGNORECASE)
 
                             if all_matches:
                                 first_raw_date = all_matches[0]
                                 print(f"Found raw text date match: {first_raw_date}")
-                    
+
                                 try:
-                                    # Use dateutil parser to cleanly format the date string
                                     # make sure length is greater than 5 characters
                                     if len(first_raw_date) > 5:
                                         open_date = first_raw_date
@@ -656,28 +708,53 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                                         print("failed to parse date")
                                 except (ValueError, TypeError) as e:
                                     print(f"Could not parse the found date string: {e}")
-                        page_data = [
-                            status_val, ref_val, project_val,
-                            type_text, full_link, project_description,
-                            open_date, close_date, days_left, contact_information
-                        ]
-                        project_data.append(page_data)
-                        # Remember the URL either way: the details when the tender's own
-                        # fields gave an open date, otherwise a failed visit that waits
-                        # before the next try. upload_tenders.py drops tenders without an
-                        # open date, so a page without one gave nothing, whatever it was.
-                        budget.store.record_visit(full_link, {
-                            'status': status_val, 'ref': ref_val, 'project': project_val,
-                            'type': type_text, 'project_description': project_description,
-                            'open_date': open_date, 'close_date': close_date,
-                            'days_left': days_left, 'contact_information': contact_information,
-                        } if open_date_from_fields else None)
-                        budget.gate.record(PORTAL, got_tender=bool(open_date))
-                        budget.counts['loaded' if open_date else 'no_tender'] += 1
-                        budget.meter.add_to_bucket('tender', bytes_before_page)
+
+                        got_tender = bool(open_date)
+                        blocked_by_bot_check = still_bot_check and not got_tender and not has_tender_structure
+
+                        if got_tender:
+                            if saw_bot_check:
+                                print(f"Note: bot check seen on tender page for {CITY_NAME} ({full_link}), but scraping worked; labeling page as 'tender'.")
+                            page_data = [
+                                status_val, ref_val, project_val,
+                                type_text, full_link, project_description,
+                                open_date, close_date, days_left, contact_information
+                            ]
+                            project_data.append(page_data)
+                            budget.store.record_visit(full_link, {
+                                'status': status_val, 'ref': ref_val, 'project': project_val,
+                                'type': type_text, 'project_description': project_description,
+                                'open_date': open_date, 'close_date': close_date,
+                                'days_left': days_left, 'contact_information': contact_information,
+                            } if open_date_from_fields else None)
+                            budget.gate.record(PORTAL, got_tender=True)
+                            budget.counts['loaded'] += 1
+                            budget.meter.add_to_bucket('tender', bytes_before_page)
+                        elif blocked_by_bot_check:
+                            # Scraping failed and the page is still a bot check: record so
+                            # consecutive failures still trigger a proxy session swap.
+                            print(f"Bot check blocked the tender page for {CITY_NAME}: {full_link}")
+                            project_data.append(tender_row(row, full_link))
+                            budget.store.record_visit(full_link)
+                            budget.gate.record(PORTAL, got_tender=False, bot_check=True)
+                            budget.counts['bot_check'] += 1
+                            budget.meter.add_to_bucket('bot check', bytes_before_page)
+                        else:
+                            if saw_bot_check:
+                                print(f"Note: bot check cleared on tender page for {CITY_NAME} ({full_link}), but no open date was found; labeling as 'no_tender'.")
+                            page_data = [
+                                status_val, ref_val, project_val,
+                                type_text, full_link, project_description,
+                                open_date, close_date, days_left, contact_information
+                            ]
+                            project_data.append(page_data)
+                            budget.store.record_visit(full_link)
+                            budget.gate.record(PORTAL, got_tender=False)
+                            budget.counts['no_tender'] += 1
+                            budget.meter.add_to_bucket('tender', bytes_before_page)
+
                         if "fraserhealth" in full_link or "icbc" in full_link:
                             await asyncio.sleep(random.uniform(5, 8))
-                            
 
                     except Exception as e:
                         traceback.print_exc()
@@ -694,14 +771,14 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
             if project_data:
                 final_header_list = ['Status', 'Ref', 'Project', 'Type', "Link", 'Project Description', 'Open Date', 'Close Date', 'Days Left', 'Contact Information']
                 final_df = pd.DataFrame(project_data, columns=final_header_list)
-                
+
                 output_path = os.path.join(base_dir, f"{CSV_FILE_NAME}")
                 final_df.to_csv(output_path, index=False)
                 print(f"Scraping complete for {CITY_NAME}. Data saved to {output_path}")
                 print(final_df)
             else:
                 print(f"No project detail data was collected for {CITY_NAME}.")
-            
+
         except BrowserLost:
             raise
         except Exception as e:
@@ -716,6 +793,7 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
         pass
         # if page:
         #     await page.close() # Close the page after use
+
 
 # --- Browser / proxy bandwidth settings ---
 # Measured locally (2 portals, 18 tenders) through a byte-counting proxy:
@@ -993,7 +1071,7 @@ TENDER_CONFIGS = [
 
 
 async def main():
-    load_dotenv() # Load environment variables from .env file
+    load_dotenv()  # Load environment variables from .env file
     removed = keep_only_caches()
     if removed:
         print(f"Saved browser profile reduced to its caches ({removed} other entries removed).")
@@ -1018,30 +1096,13 @@ async def main():
     has_errors = False
     try:
         await session.start()
-        # --- START HIGH PERFORMANCE IMAGE BLOCKING ---
-        # blocked_count = 0
-
-        # async def block_resource(event: RequestPausedEvent):
-        #     nonlocal blocked_count
-        #     request_id = event['params']['requestId']
-        #     url = event['params']['request']['url']
-        #     blocked_count += 1
-        #     print(f"🚫 Blocked Image ({blocked_count}): {url[:60]}")
-        #     # Instantly drop image requests at client side
-        #     await tab.fail_request(request_id, ErrorReason.BLOCKED_BY_CLIENT)
-
-        # # Only intercept 'Image' resource types to maximize network speed
-        # await tab.enable_fetch_events(resource_type='Image')
-        # await tab.on(FetchEvent.REQUEST_PAUSED, block_resource)
-        # --- END HIGH PERFORMANCE IMAGE BLOCKING ---
         await asyncio.sleep(5)
-        # visit google.com and then youtube.com after 10 seconds
         for config_item in tender_configs:
             base_url = os.getenv(config_item['base_url_env_key'])
             if not base_url:
                 print(f"Skipping {config_item['city_name']} - No URL found.")
                 continue
-            
+
             current_config = {
                 "base_url": base_url,
                 "csv_file_name": config_item['csv_file_name'],
@@ -1070,6 +1131,7 @@ async def main():
     # if has_errors raise exception
     if has_errors:
         raise Exception("An error occurred during browser initialization or main loop.")
+
 
 # Run the asynchronous main function
 if __name__ == "__main__":
