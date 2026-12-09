@@ -1,0 +1,264 @@
+name: Bonfire Rescrape Date Range
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Start date in PST (YYYY-MM-DD, inclusive). Leave blank for today in PST."
+        required: false
+        type: string
+        default: ""
+      end_date:
+        description: "End date in PST (YYYY-MM-DD, inclusive). Leave blank to match start_date (or today in PST)."
+        required: false
+        type: string
+        default: ""
+      force_rescrape:
+        description: "Force re-scrape for matching dates and failed URLs (ignores budget & backoff)"
+        required: false
+        type: boolean
+        default: true
+      run_upload:
+        description: "Run upload_tenders.py and validate_tenders.py after scraping"
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PY_COLORS: "1"
+  DISPLAY: ":99"
+  BASE_DIR: "screenshots"
+  GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+  YS_APIURL: ${{ secrets.YS_APIURL }}
+  YS_COMPONENTID: 10
+  HIDE_TINY_URL: False
+  GH_WORKFLOW_NAME: ${{ github.workflow }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+jobs:
+  resolve-dates:
+    runs-on: ubuntu-latest
+    outputs:
+      start_date_pst: ${{ steps.dates.outputs.start_date_pst }}
+      end_date_pst: ${{ steps.dates.outputs.end_date_pst }}
+      start_utc: ${{ steps.dates.outputs.start_utc }}
+      end_utc: ${{ steps.dates.outputs.end_utc }}
+      end_utc_exclusive: ${{ steps.dates.outputs.end_utc_exclusive }}
+      force_rescrape: ${{ steps.dates.outputs.force_rescrape }}
+    steps:
+      - name: Resolve PST date range and convert to UTC
+        id: dates
+        env:
+          INPUT_START_DATE: ${{ github.event.inputs.start_date }}
+          INPUT_END_DATE: ${{ github.event.inputs.end_date }}
+          INPUT_FORCE_RESCRAPE: ${{ github.event.inputs.force_rescrape }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from datetime import date, datetime, time, timedelta, timezone
+
+          PST = timezone(timedelta(hours=-8), name="PST")
+          today_pst = datetime.now(PST).date()
+
+          raw_start = os.environ.get("INPUT_START_DATE", "").strip()
+          raw_end = os.environ.get("INPUT_END_DATE", "").strip()
+          raw_force = os.environ.get("INPUT_FORCE_RESCRAPE", "").strip().lower()
+
+          start_pst = date.fromisoformat(raw_start) if raw_start else today_pst
+          end_pst = date.fromisoformat(raw_end) if raw_end else start_pst
+          if end_pst < start_pst:
+              raise SystemExit(f"Invalid date range: end_date ({end_pst}) is before start_date ({start_pst}).")
+
+          start_utc = datetime.combine(start_pst, time.min, tzinfo=PST).astimezone(timezone.utc)
+          end_utc = datetime.combine(end_pst, time(23, 59, 59), tzinfo=PST).astimezone(timezone.utc)
+          end_utc_exclusive = datetime.combine(end_pst + timedelta(days=1), time.min, tzinfo=PST).astimezone(timezone.utc)
+          force_rescrape = "true" if raw_force in ("true", "1", "yes") else "false"
+
+          outputs = {
+              "start_date_pst": start_pst.isoformat(),
+              "end_date_pst": end_pst.isoformat(),
+              "start_utc": start_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "end_utc": end_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "end_utc_exclusive": end_utc_exclusive.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "force_rescrape": force_rescrape,
+          }
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              for key, val in outputs.items():
+                  fh.write(f"{key}={val}\n")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(
+                      "### Bonfire Rescrape Window (PST -> UTC)\n"
+                      f"- **PST Range:** `{outputs['start_date_pst']}` to `{outputs['end_date_pst']}`\n"
+                      f"- **UTC Window:** `{outputs['start_utc']}` to `{outputs['end_utc']}`\n"
+                      f"- **Force Rescrape:** `{outputs['force_rescrape']}`\n\n"
+                  )
+          print("Resolved scrape window:", outputs)
+          PY
+
+  bonfire-rescrape:
+    needs: resolve-dates
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SCRAPE_START_DATE: ${{ needs.resolve-dates.outputs.start_date_pst }}
+      SCRAPE_END_DATE: ${{ needs.resolve-dates.outputs.end_date_pst }}
+      SCRAPE_START_UTC: ${{ needs.resolve-dates.outputs.start_utc }}
+      SCRAPE_END_UTC: ${{ needs.resolve-dates.outputs.end_utc }}
+      SCRAPE_END_UTC_EXCLUSIVE: ${{ needs.resolve-dates.outputs.end_utc_exclusive }}
+      SCRAPE_TIMEZONE: PST
+      FORCE_RESCRAPE: ${{ needs.resolve-dates.outputs.force_rescrape }}
+      IGNORE_BUDGET: ${{ needs.resolve-dates.outputs.force_rescrape }}
+      EMAIL: ${{ secrets.TENDER_YS_EMAIL }}
+      PASSWORD: ${{ secrets.TENDER_YS_PASSWORD }}
+      TENDER_BASE_SAANICH_URL: ${{ secrets.TENDER_BASE_SAANICH_URL }}
+      TENDER_BASE_BCTRANSIT_URL: ${{ secrets.TENDER_BASE_BCTRANSIT_URL }}
+      TENDER_BASE_UVIC_URL: ${{ secrets.TENDER_BASE_UVIC_URL }}
+      TENDER_BASE_NORTHCOW_URL: ${{ secrets.TENDER_BASE_NORTHCOW_URL }}
+      TENDER_BASE_VIC_URL: ${{ secrets.TENDER_BASE_VIC_URL }}
+      TENDER_BASE_CVRD_URL: ${{ secrets.TENDER_BASE_CVRD_URL }}
+      TENDER_BASE_FNHA_URL: ${{ secrets.TENDER_BASE_FNHA_URL }}
+      TENDER_BASE_COURTENAY_URL: ${{ secrets.TENDER_BASE_COURTENAY_URL }}
+      TENDER_BASE_CENTRALSAANICH_URL: ${{ secrets.TENDER_BASE_CENTRALSAANICH_URL }}
+      TENDER_BASE_FRASERHEALTH_URL: ${{ secrets.TENDER_BASE_FRASERHEALTH_URL }}
+      TENDER_BASE_ICBC_URL: ${{ secrets.TENDER_BASE_ICBC_URL }}
+      TENDER_BASE_PHSA_URL: ${{ secrets.TENDER_BASE_PHSA_URL }}
+      TENDER_BASE_COMOX_URL: ${{ secrets.TENDER_BASE_COMOX_URL }}
+      TENDER_BASE_ISLANDHEALTH_URL: ${{ secrets.TENDER_BASE_ISLANDHEALTH_URL }}
+      TENDER_BASE_VIU_URL: ${{ secrets.TENDER_BASE_VIU_URL }}
+      TENDER_BASE_PRYCE_URL: ${{ secrets.TENDER_BASE_PRYCE_URL }}
+      IPROYAL_USERNAME: ${{ secrets.IPROYAL_USERNAME }}
+      IPROYAL_PASSWORD: ${{ secrets.IPROYAL_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies (Chrome/Xvfb)
+        run: |
+          curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | sudo gpg --dearmor --yes --batch -o /usr/share/keyrings/google-chrome.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+          sudo apt update
+          sudo apt install -y google-chrome-stable xvfb ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements_tenders.txt
+
+      - name: Restore browser caches from the last run
+        id: profile-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: downloaded_bundles
+          key: bonfire-profile-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bonfire-profile-
+
+      - name: Install gdown
+        if: steps.profile-cache.outputs.cache-matched-key == ''
+        run: pip install gdown
+
+      - name: Download Google Drive File into Specific Folder
+        if: steps.profile-cache.outputs.cache-matched-key == ''
+        run: |
+          mkdir -p ./downloaded_bundles || true
+          gdown "https://drive.google.com/uc?id=1mJW-emXnuHTiYivQpzwCiduSu1KxkM3d" -O archive.zip
+          unzip -q archive.zip -d ./downloaded_bundles
+          rm archive.zip
+
+      - name: Verify Download
+        run: |
+          ls -lh ./downloaded_bundles
+
+      - name: Run Bonfire Rescrape
+        id: scrape
+        run: |
+          mkdir -p video_recordings
+          Xvfb :99 -screen 0 1920x1080x24 -ac +extension GLX +render -noreset &
+          python fetch_bonfire_rescrape.py
+
+      - name: Tidy browser profile before caching
+        id: tidy
+        if: steps.scrape.outcome == 'success'
+        run: |
+          if ls screenshots/bonfire_*_with_links.csv >/dev/null 2>&1; then
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No Bonfire CSVs were written; not saving this profile"
+            echo "save=false" >> "$GITHUB_OUTPUT"
+          fi
+          cd downloaded_bundles
+          rm -rf Crashpad BrowserMetrics BrowserMetrics-spare.pma CrashpadMetrics-active.pma
+          rm -rf GrShaderCache ShaderCache GPUPersistentCache DawnGraphiteCache DawnWebGPUCache
+          rm -rf Default/GPUCache Default/DawnGraphiteCache Default/DawnWebGPUCache
+          rm -f SingletonLock SingletonCookie SingletonSocket
+          du -sh .
+
+      - name: Commit and push the Bonfire URL db
+        if: always()
+        run: |
+          set -e
+          DB=data/bonfire_state.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- "$DB")" ]; then
+            echo "Bonfire URL db unchanged."
+            exit 0
+          fi
+          git add "$DB"
+          git commit -m "chore(bonfire): rescrape URL db [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              echo "Bonfire URL db pushed."
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((attempt * 5))
+          done
+          echo "Could not push the Bonfire URL db." >&2
+          exit 1
+
+      - name: Save browser caches for the next run
+        if: steps.tidy.outputs.save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: downloaded_bundles
+          key: bonfire-profile-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bonfire-rescrape-screenshots
+          path: screenshots/
+          retention-days: 3
+
+      - name: Upload Data (Python Script)
+        if: always() && github.event.inputs.run_upload == 'true'
+        run: python upload_tenders.py
+
+      - name: Validate Data
+        if: always() && github.event.inputs.run_upload == 'true'
+        run: python validate_tenders.py
+
+      - name: Upload Results Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bonfire-rescrape-data
+          path: data/
+          retention-days: 3
