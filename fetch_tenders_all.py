@@ -11,6 +11,7 @@ import re
 import json
 import shutil
 import contextlib
+from datetime import date, datetime, time as dt_time, timedelta, timezone
 from pathlib import Path
 # Pydoll Imports
 from pydoll.browser.chromium import Chrome
@@ -23,6 +24,11 @@ from pydoll.protocol.network.events import NetworkEvent
 from pydoll.protocol.fetch.types import AuthChallengeResponseType
 from pydoll.commands import FetchCommands
 import string
+
+try:
+    from dateutil import parser as dateutil_parser
+except ImportError:
+    dateutil_parser = None
 
 from lib.bonfire_budget import ProxyBudget, looks_like_bot_check
 # Assuming you have a captcha solving utility like the one in your example
@@ -40,6 +46,21 @@ STATE_FILE = Path("./data/bonfire_state.json")
 # What is kept of the saved browser profile between runs: Chrome's HTTP cache and compiled
 # script cache, so pages load faster. Tender details are in STATE_FILE, not here.
 PROFILE_CACHE_FOLDERS = ("Cache", "Code Cache")
+
+# Bonfire scrape windows are supplied in PST (UTC-8) while runners run in UTC.
+PST = timezone(timedelta(hours=-8), name="PST")
+_TZINFOS = {
+    "PST": PST,
+    "PDT": timezone(timedelta(hours=-7), name="PDT"),
+    "MST": timezone(timedelta(hours=-7), name="MST"),
+    "MDT": timezone(timedelta(hours=-6), name="MDT"),
+    "CST": timezone(timedelta(hours=-6), name="CST"),
+    "CDT": timezone(timedelta(hours=-5), name="CDT"),
+    "EST": timezone(timedelta(hours=-5), name="EST"),
+    "EDT": timezone(timedelta(hours=-4), name="EDT"),
+    "UTC": timezone.utc,
+    "GMT": timezone.utc,
+}
 
 
 def _remove(path):
@@ -97,6 +118,215 @@ def ensure_profile_dir(profile_dir=None):
         pref_file.write_text(json.dumps({}))
     if not pref_backup.exists():
         pref_backup.write_text(json.dumps({}))
+
+
+def _is_truthy_env(name):
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _parse_date_pst(value, default_tz=PST):
+    """
+    Parse a timestamp or date string into a calendar date in PST (UTC-8).
+
+    UTC/ISO timestamps and epoch numbers are shifted into PST automatically.
+    Returns None when the value cannot be reliably parsed as a date.
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        # Guard against small non-timestamp numbers (e.g., retry counters)
+        if value < 1_000_000_000:
+            return None
+        try:
+            return datetime.fromtimestamp(value, tz=timezone.utc).astimezone(PST).date()
+        except (OSError, OverflowError, ValueError):
+            return None
+    if not isinstance(value, str):
+        return None
+
+    text = value.strip()
+    if not text:
+        return None
+
+    # Handle ISO-8601 strings directly first (fast path for UTC timestamps from CI)
+    iso_candidate = text[:-1] + "+00:00" if text.endswith("Z") else text
+    try:
+        dt = datetime.fromisoformat(iso_candidate)
+        if dt.tzinfo is not None:
+            return dt.astimezone(PST).date()
+        return dt.replace(tzinfo=default_tz).astimezone(PST).date()
+    except ValueError:
+        pass
+
+    # Require at least a 4-digit year or a month name so strings like "3 days" don't parse
+    has_year = bool(re.search(r"\b(?:19|20)\d{2}\b", text))
+    has_month = bool(re.search(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b", text, re.IGNORECASE))
+    if not (has_year or has_month):
+        return None
+
+    cleaned = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", text, flags=re.IGNORECASE)
+    if dateutil_parser is not None:
+        try:
+            dt = dateutil_parser.parse(cleaned, fuzzy=True, tzinfos=_TZINFOS)
+            if dt.tzinfo is not None:
+                return dt.astimezone(PST).date()
+            return dt.replace(tzinfo=default_tz).astimezone(PST).date()
+        except (ValueError, TypeError, OverflowError):
+            return None
+
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%Y/%m/%d", "%b %d, %Y", "%B %d, %Y"):
+        try:
+            return datetime.strptime(cleaned, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _get_scrape_window():
+    """
+    Read optional PST/UTC date-range and force-rescrape flags from the environment.
+
+    Jobs run in UTC while user-supplied dates are assumed to be PST (UTC-8), so any
+    UTC boundary env vars are converted into PST calendar dates for matching.
+    """
+    force_rescrape = _is_truthy_env("FORCE_RESCRAPE")
+    ignore_budget = force_rescrape or _is_truthy_env("IGNORE_BUDGET")
+
+    start_pst = _parse_date_pst(os.getenv("SCRAPE_START_DATE"), default_tz=PST)
+    if start_pst is None:
+        start_pst = _parse_date_pst(os.getenv("SCRAPE_START_UTC"), default_tz=timezone.utc)
+
+    end_pst = _parse_date_pst(os.getenv("SCRAPE_END_DATE"), default_tz=PST)
+    if end_pst is None:
+        raw_end_utc = os.getenv("SCRAPE_END_UTC", "").strip()
+        if raw_end_utc:
+            end_pst = _parse_date_pst(raw_end_utc, default_tz=timezone.utc)
+    if end_pst is None and start_pst is not None:
+        end_pst = start_pst
+    if start_pst is None and end_pst is not None:
+        start_pst = end_pst
+
+    return {
+        "start_date_pst": start_pst,
+        "end_date_pst": end_pst,
+        "force_rescrape": force_rescrape,
+        "ignore_budget": ignore_budget,
+    }
+
+
+def _find_url_map(state_data):
+    """Locate the {url: entry} dict inside data/bonfire_state.json without assuming its wrapper key."""
+    if not isinstance(state_data, dict):
+        return None
+    if any(isinstance(k, str) and k.startswith(("http://", "https://")) for k in state_data):
+        return state_data
+    for val in state_data.values():
+        if isinstance(val, dict) and any(isinstance(k, str) and k.startswith(("http://", "https://")) for k in val):
+            return val
+    for key in ("urls", "entries", "tenders", "records", "visits"):
+        if isinstance(state_data.get(key), dict):
+            return state_data[key]
+    return state_data
+
+
+def _load_state_url_map(state_file):
+    """Read a snapshot of STATE_FILE so forced runs can match stored timestamps and open/close dates."""
+    try:
+        path = Path(state_file)
+        if not path.is_file():
+            return {}
+        data = json.loads(path.read_text(encoding="utf-8"))
+        url_map = _find_url_map(data)
+        return dict(url_map) if isinstance(url_map, dict) else {}
+    except Exception as e:
+        print(f"Could not read {state_file} for date matching: {e}")
+        return {}
+
+
+def _iter_entry_dates_pst(state_entry, saved, row):
+    """Yield all PST dates associated with a tender from state, saved details, and listing row."""
+    candidates = []
+    if isinstance(row, pd.Series) or isinstance(row, dict):
+        candidates.append((row.get("Close Date"), PST))
+        candidates.append((row.get("Open Date"), PST))
+    if isinstance(saved, dict):
+        candidates.append((saved.get("open_date"), PST))
+        candidates.append((saved.get("close_date"), PST))
+    if isinstance(state_entry, dict):
+        candidates.append((state_entry.get("open_date"), PST))
+        candidates.append((state_entry.get("close_date"), PST))
+        details = state_entry.get("details")
+        if isinstance(details, dict):
+            candidates.append((details.get("open_date"), PST))
+            candidates.append((details.get("close_date"), PST))
+        # State timestamps (e.g. last_tried / visited_at) are typically recorded in UTC on CI
+        for key in ("last_tried", "last_attempt", "tried_at", "visited_at", "updated_at",
+                    "last_seen", "timestamp", "ts", "at", "date"):
+            if key in state_entry:
+                candidates.append((state_entry[key], timezone.utc))
+        for key, val in state_entry.items():
+            if key not in ("open_date", "close_date", "details") and any(
+                tok in key.lower() for tok in ("time", "tried", "visit", "seen", "date", "at")
+            ):
+                candidates.append((val, timezone.utc))
+
+    for raw_val, default_tz in candidates:
+        parsed = _parse_date_pst(raw_val, default_tz=default_tz)
+        if parsed is not None:
+            yield parsed
+
+
+def _tender_matches_date_window(state_entry, saved, row, start_date_pst, end_date_pst):
+    """Return True if any known date/attempt timestamp for this tender falls in [start_date_pst, end_date_pst]."""
+    if start_date_pst is None or end_date_pst is None:
+        return True
+    for candidate_date in _iter_entry_dates_pst(state_entry, saved, row):
+        if start_date_pst <= candidate_date <= end_date_pst:
+            return True
+    return False
+
+
+def enrich_bonfire_state(state_file, observed_dates):
+    """
+    Optionally attach/update open_date and/or close_date on URL entries in STATE_FILE
+    after budget.finish() has saved lib/bonfire_budget.py's state.
+    """
+    if not observed_dates:
+        return 0
+    path = Path(state_file)
+    if not path.is_file():
+        return 0
+    try:
+        state_data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"Could not read {state_file} to record open/close dates: {e}")
+        return 0
+
+    url_map = _find_url_map(state_data)
+    if not isinstance(url_map, dict):
+        return 0
+
+    updated = 0
+    for url, dates in observed_dates.items():
+        entry = url_map.get(url)
+        if not isinstance(entry, dict):
+            continue
+        changed = False
+        open_date = (dates.get("open_date") or "").strip()
+        close_date = (dates.get("close_date") or "").strip()
+        if open_date and entry.get("open_date") != open_date:
+            entry["open_date"] = open_date
+            changed = True
+        if close_date and entry.get("close_date") != close_date:
+            entry["close_date"] = close_date
+            changed = True
+        if changed:
+            updated += 1
+
+    if updated:
+        path.write_text(json.dumps(state_data, indent=2) + "\n", encoding="utf-8")
+        print(f"Updated {updated} entries in {state_file} with optional open_date/close_date.")
+    return updated
 
 
 # Global variable to track login status across different portal attempts
@@ -365,7 +595,25 @@ def _has_tender_markers(html):
     return False
 
 
-async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None, session=None):
+def _record_observed_dates(observed_dates, full_link, open_date=None, close_date=None):
+    if observed_dates is None:
+        return
+    entry = observed_dates.setdefault(full_link, {})
+    if isinstance(open_date, str) and open_date.strip():
+        entry["open_date"] = open_date.strip()
+    if isinstance(close_date, str) and close_date.strip():
+        entry["close_date"] = close_date.strip()
+
+
+async def fetch_single_tender(
+    tab: Tab,
+    config: dict,
+    budget: ProxyBudget = None,
+    session=None,
+    scrape_window: dict = None,
+    state_url_map: dict = None,
+    observed_dates: dict = None,
+):
     """
     Asynchronously navigates to a URL using a given browser tab,
     retrieves the inner HTML, and scrapes tender data.
@@ -378,6 +626,9 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
             with Cloudflare's check and fails to scrape them, the scrape moves to a new proxy
             session (a new exit IP) through it and goes on with the same listing's next pages
             in the new tab.
+        scrape_window (dict): optional PST/UTC date-range and force_rescrape/ignore_budget settings.
+        state_url_map (dict): optional snapshot of STATE_FILE entries for matching forced dates.
+        observed_dates (dict): optional dict populated with open_date/close_date seen per URL.
     """
 
     global LOGIN_DISABLED
@@ -388,6 +639,15 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
     PORTAL = CSV_FILE_NAME.replace('bonfire_', '').replace('_with_links.csv', '')
     if budget is None:
         budget = ProxyBudget()
+    if scrape_window is None:
+        scrape_window = _get_scrape_window()
+    if state_url_map is None:
+        state_url_map = {}
+
+    force_rescrape = bool(scrape_window.get("force_rescrape"))
+    ignore_budget = bool(scrape_window.get("ignore_budget") or force_rescrape)
+    start_date_pst = scrape_window.get("start_date_pst")
+    end_date_pst = scrape_window.get("end_date_pst")
 
     EMAIL = os.getenv('EMAIL')
     PASSWORD = os.getenv('PASSWORD')
@@ -556,20 +816,48 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                 action_link = row["Action Link"]
                 if action_link:
                     full_link = f"{BASE_URL}{action_link}"
-
-                    # Every page load goes through the paid proxy, so only load what is new.
+                    listing_close_date = row.get('Close Date')
+                    state_entry = state_url_map.get(full_link)
                     saved = budget.store.get(full_link)
-                    if saved:
-                        # Read on an earlier run: tender details do not change between runs.
+
+                    _record_observed_dates(
+                        observed_dates,
+                        full_link,
+                        open_date=saved.get('open_date') if isinstance(saved, dict) else None,
+                        close_date=listing_close_date or (saved.get('close_date') if isinstance(saved, dict) else None),
+                    )
+
+                    matches_forced_window = False
+                    if force_rescrape:
+                        if start_date_pst is None and end_date_pst is None:
+                            matches_forced_window = True
+                        else:
+                            matches_forced_window = _tender_matches_date_window(
+                                state_entry, saved, row, start_date_pst, end_date_pst
+                            )
+
+                    if saved and not (force_rescrape and matches_forced_window):
+                        # Read on an earlier run (and not targeted by a forced date re-scrape).
                         budget.counts['reused'] += 1
                         project_data.append(tender_row(row, full_link, saved))
                         continue
-                    if not budget.may_load(full_link, PORTAL):
-                        # Tried recently and it failed (or was read): the URL db holds it back.
-                        # This portal keeps going with its other tenders.
-                        budget.counts['skipped'] += 1
-                        project_data.append(tender_row(row, full_link))
-                        continue
+
+                    if not (force_rescrape and matches_forced_window):
+                        # When ignoring budget concerns on a forced run, still don't let budget
+                        # limits block newly seen URLs; otherwise consult budget.may_load as usual.
+                        skip_budget_gate = ignore_budget and state_entry is None
+                        if not skip_budget_gate and not budget.may_load(full_link, PORTAL):
+                            # Tried recently and it failed (or was read): the URL db holds it back.
+                            budget.counts['skipped'] += 1
+                            project_data.append(tender_row(row, full_link))
+                            continue
+
+                    if force_rescrape and matches_forced_window:
+                        print(
+                            f"Force re-scraping {full_link} (ignoring budget/cache; "
+                            f"PST window {start_date_pst or 'ANY'}..{end_date_pst or 'ANY'})."
+                        )
+
                     if session is not None and session.can_swap and budget.gate.wants_new_session(PORTAL):
                         # The last three pages were blocked by Cloudflare's check: it is the exit IP
                         # that is being checked. Load this page through a new one instead of staying on it.
@@ -700,7 +988,6 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
                                 print(f"Found raw text date match: {first_raw_date}")
 
                                 try:
-                                    # make sure length is greater than 5 characters
                                     if len(first_raw_date) > 5:
                                         open_date = first_raw_date
                                         print(f"Successfully parsed fallback date: {open_date}")
@@ -711,6 +998,13 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
 
                         got_tender = bool(open_date)
                         blocked_by_bot_check = still_bot_check and not got_tender and not has_tender_structure
+
+                        _record_observed_dates(
+                            observed_dates,
+                            full_link,
+                            open_date=open_date_from_fields or (open_date if open_date_element else None),
+                            close_date=close_date or listing_close_date,
+                        )
 
                         if got_tender:
                             if saw_bot_check:
@@ -791,8 +1085,6 @@ async def fetch_single_tender(tab: Tab, config: dict, budget: ProxyBudget = None
     finally:
         print("page should be safe here")
         pass
-        # if page:
-        #     await page.close() # Close the page after use
 
 
 # --- Browser / proxy bandwidth settings ---
@@ -1077,6 +1369,14 @@ async def main():
         print(f"Saved browser profile reduced to its caches ({removed} other entries removed).")
     ensure_profile_dir()
 
+    scrape_window = _get_scrape_window()
+    print(
+        f"Scrape window (PST): {scrape_window['start_date_pst'] or 'UNBOUNDED'} .. "
+        f"{scrape_window['end_date_pst'] or 'UNBOUNDED'} | "
+        f"force_rescrape={scrape_window['force_rescrape']} | "
+        f"ignore_budget={scrape_window['ignore_budget']}"
+    )
+
     tender_configs = TENDER_CONFIGS
 
     proxy_username = os.getenv('IPROYAL_USERNAME')
@@ -1086,6 +1386,10 @@ async def main():
         print(f"Using proxy {PROXY_HOST} for Bonfire/Cloudflare only; bypassing: {', '.join(PROXY_BYPASS_HOSTS)}")
     else:
         print("No proxy used")
+
+    # Snapshot existing STATE_FILE before ProxyBudget mutates it, so we can match UTC/PST dates
+    state_url_map = _load_state_url_map(STATE_FILE)
+    observed_dates = {}
 
     # The local URL db, the swap rule and the traffic meter (lib/bonfire_budget.py)
     budget = ProxyBudget(STATE_FILE, bypass_patterns=PROXY_BYPASS_HOSTS, uses_proxy=uses_proxy)
@@ -1110,7 +1414,15 @@ async def main():
             }
 
             # session.tab: a swap on an earlier portal replaced the tab
-            await fetch_single_tender(session.tab, current_config, budget, session=session)
+            await fetch_single_tender(
+                session.tab,
+                current_config,
+                budget,
+                session=session,
+                scrape_window=scrape_window,
+                state_url_map=state_url_map,
+                observed_dates=observed_dates,
+            )
             # Short rest between different portals
             await asyncio.sleep(random.uniform(2, 5))
 
@@ -1121,6 +1433,7 @@ async def main():
         await session.close()
         # Keep what was learned even when the run stops early, then say where the data went
         budget.finish()
+        enrich_bonfire_state(STATE_FILE, observed_dates)
         print_run_report(budget)
         # The workflow saves this folder for the next run: the caches only (the URL db is committed in data/)
         try:
