@@ -1,16 +1,16 @@
 {
  "urls": {
   "https://bctransit.bonfirehub.ca/opportunities/112824": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://bctransit.bonfirehub.ca/opportunities/78265": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://bctransit.bonfirehub.ca/opportunities/78844": {
    "failures": 1,
@@ -19,40 +19,40 @@
    "visits": 1
   },
   "https://bctransit.bonfirehub.ca/opportunities/81647": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://centralsaanich.bonfirehub.ca/opportunities/113761": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://centralsaanich.bonfirehub.ca/opportunities/113807": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://centralsaanich.bonfirehub.ca/opportunities/113809": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://centralsaanich.bonfirehub.ca/opportunities/114421": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://centralsaanich.bonfirehub.ca/opportunities/114649": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://centralsaanich.bonfirehub.ca/opportunities/114687": {
    "failures": 1,
@@ -61,16 +61,16 @@
    "visits": 1
   },
   "https://cvrd.bonfirehub.ca/opportunities/101218": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://cvrd.bonfirehub.ca/opportunities/113128": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://cvrd.bonfirehub.ca/opportunities/113497": {
    "failures": 1,
@@ -79,178 +79,178 @@
    "visits": 1
   },
   "https://cvrd.bonfirehub.ca/opportunities/113799": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://cvrd.bonfirehub.ca/opportunities/114176": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://cvrd.bonfirehub.ca/opportunities/114602": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fnha.bonfirehub.ca/opportunities/113231": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fnha.bonfirehub.ca/opportunities/113965": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101762": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101835": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101838": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101841": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101844": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101861": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101862": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101864": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101866": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101867": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101868": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101869": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101873": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101910": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101912": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/101915": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/113232": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/113358": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://fraserhealth.bonfirehub.ca/opportunities/113922": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://icbc.bonfirehub.ca/opportunities/112062": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://icbc.bonfirehub.ca/opportunities/112466": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://icbc.bonfirehub.ca/opportunities/113112": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://icbc.bonfirehub.ca/opportunities/114095": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://icbc.bonfirehub.ca/opportunities/114420": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://islandhealth.bonfirehub.ca/opportunities/113889": {
    "failures": 1,
@@ -259,196 +259,196 @@
    "visits": 1
   },
   "https://islandhealth.bonfirehub.ca/opportunities/113979": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://islandhealth.bonfirehub.ca/opportunities/114073": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://pryceadvisory.bonfirehub.ca/opportunities/113257": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://pryceadvisory.bonfirehub.ca/opportunities/113646": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://pryceadvisory.bonfirehub.ca/opportunities/113647": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://pryceadvisory.bonfirehub.ca/opportunities/113956": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://pryceadvisory.bonfirehub.ca/opportunities/114086": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://pryceadvisory.bonfirehub.ca/opportunities/114087": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://pryceadvisory.bonfirehub.ca/opportunities/114312": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://saanich.bonfirehub.ca/opportunities/113526": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://saanich.bonfirehub.ca/opportunities/113877": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://saanich.bonfirehub.ca/opportunities/114271": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://uvic.bonfirehub.ca/opportunities/113764": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://uvic.bonfirehub.ca/opportunities/114026": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://uvic.bonfirehub.ca/opportunities/114085": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/111508": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/113136": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/113608": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/113806": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/113824": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/113958": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/114279": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/114341": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/114383": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/114428": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/114459": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://victoria.bonfirehub.ca/opportunities/114598": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://viu.bonfirehub.ca/opportunities/112391": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://viu.bonfirehub.ca/opportunities/113366": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://viu.bonfirehub.ca/opportunities/113784": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://viu.bonfirehub.ca/opportunities/113987": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   },
   "https://viu.bonfirehub.ca/opportunities/114566": {
-   "failures": 1,
+   "failures": 2,
    "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
+   "last_visit_at": 1796803281.2871695,
+   "visits": 2
   }
  },
  "version": 2
