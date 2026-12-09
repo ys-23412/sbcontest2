@@ -1,455 +1,1499 @@
 {
- "urls": {
-  "https://bctransit.bonfirehub.ca/opportunities/112824": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://bctransit.bonfirehub.ca/opportunities/78265": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://bctransit.bonfirehub.ca/opportunities/78844": {
-   "failures": 1,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
-  },
-  "https://bctransit.bonfirehub.ca/opportunities/81647": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://centralsaanich.bonfirehub.ca/opportunities/113761": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://centralsaanich.bonfirehub.ca/opportunities/113807": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://centralsaanich.bonfirehub.ca/opportunities/113809": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://centralsaanich.bonfirehub.ca/opportunities/114421": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://centralsaanich.bonfirehub.ca/opportunities/114649": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://centralsaanich.bonfirehub.ca/opportunities/114687": {
-   "failures": 1,
-   "first_visit_at": 1796779481.0545585,
-   "last_visit_at": 1796779481.0545585,
-   "visits": 1
-  },
-  "https://cvrd.bonfirehub.ca/opportunities/101218": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://cvrd.bonfirehub.ca/opportunities/113128": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://cvrd.bonfirehub.ca/opportunities/113497": {
-   "failures": 1,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
-  },
-  "https://cvrd.bonfirehub.ca/opportunities/113799": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://cvrd.bonfirehub.ca/opportunities/114176": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://cvrd.bonfirehub.ca/opportunities/114602": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fnha.bonfirehub.ca/opportunities/113231": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fnha.bonfirehub.ca/opportunities/113965": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101762": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101835": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101838": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101841": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101844": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101861": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101862": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101864": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101866": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101867": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101868": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101869": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101873": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101910": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101912": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/101915": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/113232": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/113358": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://fraserhealth.bonfirehub.ca/opportunities/113922": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://icbc.bonfirehub.ca/opportunities/112062": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://icbc.bonfirehub.ca/opportunities/112466": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://icbc.bonfirehub.ca/opportunities/113112": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://icbc.bonfirehub.ca/opportunities/114095": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://icbc.bonfirehub.ca/opportunities/114420": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://islandhealth.bonfirehub.ca/opportunities/113889": {
-   "failures": 1,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796701605.8454583,
-   "visits": 1
-  },
-  "https://islandhealth.bonfirehub.ca/opportunities/113979": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://islandhealth.bonfirehub.ca/opportunities/114073": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://pryceadvisory.bonfirehub.ca/opportunities/113257": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://pryceadvisory.bonfirehub.ca/opportunities/113646": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://pryceadvisory.bonfirehub.ca/opportunities/113647": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://pryceadvisory.bonfirehub.ca/opportunities/113956": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://pryceadvisory.bonfirehub.ca/opportunities/114086": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://pryceadvisory.bonfirehub.ca/opportunities/114087": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://pryceadvisory.bonfirehub.ca/opportunities/114312": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://saanich.bonfirehub.ca/opportunities/113526": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://saanich.bonfirehub.ca/opportunities/113877": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://saanich.bonfirehub.ca/opportunities/114271": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://uvic.bonfirehub.ca/opportunities/113764": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://uvic.bonfirehub.ca/opportunities/114026": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://uvic.bonfirehub.ca/opportunities/114085": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/111508": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/113136": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/113608": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/113806": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/113824": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/113958": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/114279": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/114341": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/114383": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/114428": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/114459": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://victoria.bonfirehub.ca/opportunities/114598": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://viu.bonfirehub.ca/opportunities/112391": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://viu.bonfirehub.ca/opportunities/113366": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://viu.bonfirehub.ca/opportunities/113784": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://viu.bonfirehub.ca/opportunities/113987": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  },
-  "https://viu.bonfirehub.ca/opportunities/114566": {
-   "failures": 2,
-   "first_visit_at": 1796701605.8454583,
-   "last_visit_at": 1796803281.2871695,
-   "visits": 2
-  }
- },
- "version": 2
+  "urls": {
+    "https://bctransit.bonfirehub.ca/opportunities/112824": {
+      "details": {
+        "close_date": "Dec 10th 2026, 2:00 PM MST",
+        "contact_information": "prerna jain, pjain@bctransit.com",
+        "days_left": "2",
+        "open_date": "Oct 30th 2026, 3:00 PM PDT",
+        "project": "Request for Supplier Qualifications for Information Technology Professional Consulting Services",
+        "project_description": "BC Transit is issuing this RFSQ to qualify suppliers with the experience to provide Information Technology (\u201cIT\u201d) professional consulting services to meet BC Transit\u2019s organizational IT needs efficiently and effectively on an \u201cas and when requested\u201d basis for the following six (6) Service Categories:Database, ERP System, and Application SupportApplication DevelopmentCloud Solutions and ManagementProject Management and Business AnalysisAI, Machine Learning, and Emerging TechnologiesIoT Solutions and Digital TwinsRFSQ 24.168 was originally issued on October 25, 2024, and provided for the Qualified Supplier Roster to be refreshed on an annual basis to allow new suppliers to apply for qualification and inclusion on the roster. This posting provides prospective respondents with an opportunity to submit a Response in accordance with that process.Prospective respondents should note that Addendum No. 6 has been issued in connection with this posting and introduces amendments applicable to the current solicitation. Respondents must review RFSQ 24.168 together with Addendum No. 6 and all other applicable RFSQ documents and Addendum No. 1 - 5  prior to submitting a Response.",
+        "ref": "24.168 - 2",
+        "status": "Open",
+        "type": "RFSQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Oct 30th 2026, 3:00 PM PDT",
+      "close_date": "Dec 10th 2026, 2:00 PM MST"
+    },
+    "https://bctransit.bonfirehub.ca/opportunities/78265": {
+      "details": {
+        "close_date": "Sep 30th 2028, 2:00 PM MST",
+        "contact_information": "Alexandria Zayonc, fleetprocurement@bctransit.com",
+        "days_left": "662",
+        "open_date": "Apr 5th 2024, 12:00 PM PDT",
+        "project": "Heavy Duty Battery Electric Buses",
+        "project_description": "Further details regarding the scope for the heavy duty buses, based on the forty-foot (40-foot) low floor transit style classification, and supporting operational systems to support the future deployments throughout BC locations are provided in Appendix A (RFSQ particulars).",
+        "ref": "23.188",
+        "status": "Open",
+        "type": "RFSQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Apr 5th 2024, 12:00 PM PDT",
+      "close_date": "Sep 30th 2028, 2:00 PM MST"
+    },
+    "https://bctransit.bonfirehub.ca/opportunities/78844": {
+      "failures": 1,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796701605.8454583,
+      "visits": 1
+    },
+    "https://bctransit.bonfirehub.ca/opportunities/81647": {
+      "details": {
+        "close_date": "Oct 31st 2027, 2:00 PM MST",
+        "contact_information": "Heidi Loveridge, ITProcurement@bctransit.com",
+        "days_left": "327",
+        "open_date": "Jul 8th 2024, 2:30 PM PDT",
+        "project": "IT Hardware and Services",
+        "project_description": "Interested Vendors are invited to submit a Response to this RFQ for the opportunity to be evaluated and determined whether they are eligible to be added to BC Transit\u2019s list of Qualified Suppliers of IT Goods and Services for these categories: IT hardware and accessories, audiovisual equipment, and value-added reseller (VAR) services. The Respondent may apply for one, some or all of the categories.",
+        "ref": "22.109",
+        "status": "Open",
+        "type": "RFSQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jul 8th 2024, 2:30 PM PDT",
+      "close_date": "Oct 31st 2027, 2:00 PM MST"
+    },
+    "https://centralsaanich.bonfirehub.ca/opportunities/113761": {
+      "details": {
+        "close_date": "Dec 18th 2026, 3:00 PM MST",
+        "contact_information": "Greg Orton, purchasing@csaanich.ca",
+        "days_left": "10",
+        "open_date": "Nov 17th 2026, 3:00 PM MST",
+        "project": "Wallace Drive Sanitary Sewer Pipe Lining Feasibility Review",
+        "project_description": "The District of Central Saanich is seeking proposals from qualified engineering Consultants/Consulting firms to assess the feasibility of rehabilitating the sanitary sewer main on Wallace Drive, from White Road to Prosser Road, using trenchless pipe lining. If lining is not feasible, the Consultant will identify practical replacement options and provide Class C cost estimates.",
+        "ref": "RFP 26-077",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 17th 2026, 3:00 PM MST",
+      "close_date": "Dec 18th 2026, 3:00 PM MST"
+    },
+    "https://centralsaanich.bonfirehub.ca/opportunities/113807": {
+      "details": {
+        "close_date": "Dec 17th 2026, 3:00 PM MST",
+        "contact_information": "Greg Orton, purchasing@csaanich.ca",
+        "days_left": "9",
+        "open_date": "Nov 18th 2026, 10:00 AM MST",
+        "project": "Topographic Surveying Services",
+        "project_description": "The District is seeking proposals from qualified Professional Land Surveyors (BCLS) and/or experienced topographic surveying firms to provide topographic surveying services for municipal infrastructure projects on an as and when requested basis.",
+        "ref": "RFP 26-071",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 18th 2026, 10:00 AM MST",
+      "close_date": "Dec 17th 2026, 3:00 PM MST"
+    },
+    "https://centralsaanich.bonfirehub.ca/opportunities/113809": {
+      "details": {
+        "close_date": "Dec 16th 2026, 3:00 PM MST",
+        "contact_information": "Greg Orton, purchasing@csaanich.ca",
+        "days_left": "8",
+        "open_date": "Nov 18th 2026, 12:30 AM MST",
+        "project": "Geodetic Surveying Services",
+        "project_description": "The District of Central Saanich is seeking proposals from qualified Consultants/Consulting firms to provide surveying services for deformation monitoring, geodetic surveys, precision monitoring networks, and ground movement assessment.",
+        "ref": "RFP 26-079",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 18th 2026, 12:30 AM MST",
+      "close_date": "Dec 16th 2026, 3:00 PM MST"
+    },
+    "https://centralsaanich.bonfirehub.ca/opportunities/114421": {
+      "details": {
+        "close_date": "Dec 17th 2026, 3:00 PM MST",
+        "contact_information": "Greg Orton, purchasing@csaanich.ca",
+        "days_left": "9",
+        "open_date": "Dec 1st 2026, 3:00 PM MST",
+        "project": "Vehicle - SUV (PEMO SAR)",
+        "project_description": "The District, on behalf of the Peninsula Emergency Measures Organization, are requesting tenders for the supply and delivery of a new or used SUV or full sized pickup truck.",
+        "ref": "ITT 26-078",
+        "status": "Open",
+        "type": "ITT"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 1st 2026, 3:00 PM MST",
+      "close_date": "Dec 17th 2026, 3:00 PM MST"
+    },
+    "https://centralsaanich.bonfirehub.ca/opportunities/114649": {
+      "details": {
+        "close_date": "Dec 22nd 2026, 3:00 PM MST",
+        "contact_information": "Greg Orton, purchasing@csaanich.ca",
+        "days_left": "14",
+        "open_date": "Dec 7th 2026, 10:30 AM MST",
+        "project": "Mobile Surveillance Trailer",
+        "project_description": "The District of Central Saanich is requesting proposals from dealers or manufacturers for the supply and delivery of two mobile surveillance trailers for the Central Saanich Police Service.",
+        "ref": "RFP 26-074",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 7th 2026, 10:30 AM MST",
+      "close_date": "Dec 22nd 2026, 3:00 PM MST"
+    },
+    "https://centralsaanich.bonfirehub.ca/opportunities/114687": {
+      "details": {
+        "close_date": "Dec 23rd 2026, 3:00 PM MST",
+        "contact_information": "Greg Orton, purchasing@csaanich.ca",
+        "days_left": "15",
+        "open_date": "Dec 8th 2026, 12:00 AM MST",
+        "project": "Nutanix Cluster Refresh - Municipal Hall",
+        "project_description": "The District of Central Saanich is requesting tenders from dealers or manufacturers for the supply and implement, configuration, migration, and support for the replacement server cluster solution for the Municipal Hall.",
+        "ref": "ITT 26-081",
+        "status": "Open",
+        "type": "ITT"
+      },
+      "failures": 0,
+      "first_visit_at": 1796779481.0545585,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 2,
+      "open_date": "Dec 8th 2026, 12:00 AM MST",
+      "close_date": "Dec 23rd 2026, 3:00 PM MST"
+    },
+    "https://cvrd.bonfirehub.ca/opportunities/101218": {
+      "details": {
+        "close_date": "Dec 31st 2026, 3:00 PM MST",
+        "contact_information": "Melody Liu, Purchasing@cvrd.bc.ca",
+        "days_left": "23",
+        "open_date": "Jan 7th 2026, 12:00 PM PST",
+        "project": "Notice of Intent to Participate in Canoe Procurement Group Cooperative Purchasing",
+        "project_description": "Notice is hereby given that the Cowichan Valley Regional District (CVRD) is a member of Sourcewell and Canoe Procurement Group of Canada (\u201cCanoe\u201d) and is eligible to procure through cooperative contracts that are administered by Canoe.Notice is further given that the CVRD intends to participate in one or more procurements conducted by Sourcewell and Canoe Procurement Group of Canada Cooperative Purchasing between January 1, 2026 to December 31, 2026.For additional details about the programs offered through Canoe Procurement Group of Canada, please visit https://canoeprocurement.ca/programs/.Those who are interested in becoming a vendor must follow the Sourcewell and Canoe respective registration or competitive solicitation process. For more information, please visit Canoe Procurement Group of Canada at https://canoeprocurement.ca/.The Notice of Intent is posted at BC Bid at www.bcbid.ca and CVRD\u2019s e-bidding platform, Bonfire https://cvrd.bonfirehub.ca/portal/?tab=openOpportunities. All inquiries specific to this Notice of Intent shall be made in writing and directed to purchasing@cvrd.bc.ca.",
+        "ref": "NOI# 26-02",
+        "status": "Open",
+        "type": "NOI"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 7th 2026, 12:00 PM PST",
+      "close_date": "Dec 31st 2026, 3:00 PM MST"
+    },
+    "https://cvrd.bonfirehub.ca/opportunities/113128": {
+      "details": {
+        "close_date": "Dec 31st 2026, 2:00 PM MST",
+        "contact_information": "Kelly Bryan, Purchasing@cvrd.bc.ca",
+        "days_left": "23",
+        "open_date": "Nov 2nd 2026, 11:00 AM MST",
+        "project": "Notice of Intent to Participate in Kinetic GPO",
+        "project_description": "Notice is hereby given that the Cowichan Valley Regional District (CVRD) is a member of Kinetic GPO Inc., a Canadian corporation, (\u201cKinetic\u201d) and is eligible to procure through cooperative contracts that are administered by Kinetic.Notice is further given that the CVRD intends to participate in one or more procurements conducted by Kinetic between November 2, 2025 to December 31, 2026.Those who are interested in becoming a vendor must follow the Kinetic respective registration or competitive solicitation process. For more information please visit Kinetic GPO at https://www.kineticgpo.ca/.The Notice of Intent is posted at BC Bid at www.bcbid.ca and CVRD\u2019s e-bidding platform, Bonfire (now Euna Procurement) https://cvrd.bonfirehub.ca/portal/?tab=openOpportunities. All inquiries specific to this Notice of Intent shall be made in writing and directed to purchasing@cvrd.bc.ca before the close date and time.",
+        "ref": "NOI# 26-28",
+        "status": "Open",
+        "type": "NOI"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 2nd 2026, 11:00 AM MST",
+      "close_date": "Dec 31st 2026, 2:00 PM MST"
+    },
+    "https://cvrd.bonfirehub.ca/opportunities/113497": {
+      "failures": 1,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796701605.8454583,
+      "visits": 1
+    },
+    "https://cvrd.bonfirehub.ca/opportunities/113799": {
+      "details": {
+        "close_date": "Jan 5th 2027, 2:00 PM MST",
+        "contact_information": "Melody Liu, Purchasing@cvrd.bc.ca",
+        "days_left": "28",
+        "open_date": "Nov 18th 2026, 3:00 PM MST",
+        "project": "Waste Facility Weigh Scale Software Replacement",
+        "project_description": "This Request for Proposals (the \u201cRFP\u201d) is an invitation by the Cowichan Valley Regional District (the \u201cCVRD\u201d) to prospective proponents to submit proposals for Waste Facility Weigh Scale Software Replacement.The Successful Proponent will have demonstrated the capability and expertise to provide a weight scale software system that will meet the CVRD\u2019s requirements in ensuring an effective system to manage data related to solid waste, including but not limited to:\u2022   Collect information on all waste loads entering and leaving the CVRD\u2019s three recycling centres\n\u2022   Enable quick processing of frequent waste haulers (i.e. customers)\n\u2022   Collect and manage information on the number of loads, date, time, weight and fee changes by material type and material groups\n\u2022   Calculate the appropriate charges for waste loads entering and leaving the recycling centres\n\u2022   Create payment tickets and invoices\n\u2022   Provide fraud controls and audit functions\n\u2022   Provide reporting functionality for analysis, including a dashboard interface to view real-time statistics, trends and other information\n\u2022   Ability to interface with the CVRD\u2019s financial system (VADIM)\n\u2022   The software must function with serial data output from the existing scale indicator\n\u2022   The software must be scalable to work at additional scales and sites\n\u2022   The software must be compatible with current versions of Windows and Windows Server (Windows 10, Windows Server 2016 or 2019) operating systems and be server-client-based with multi-user access. \n\u2022   The proposed software must include a technical support agreement that provides software updates.The CVRD expects software installation and transition planning to begin immediately upon contract award, so the software is operationally ready, and all staff trained by mid-April 2027 to allow for real-life troubleshooting before the software changeover.",
+        "ref": "RFP# 26-31",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 18th 2026, 3:00 PM MST",
+      "close_date": "Jan 5th 2027, 2:00 PM MST"
+    },
+    "https://cvrd.bonfirehub.ca/opportunities/114176": {
+      "details": {
+        "close_date": "Jan 14th 2027, 2:00 PM MST",
+        "contact_information": "Patti Doege, Purchasing@cvrd.bc.ca",
+        "days_left": "37",
+        "open_date": "Nov 25th 2026, 4:00 PM MST",
+        "project": "Alarm Monitoring Services for Various CVRD Facilities",
+        "project_description": "This Request for Proposals (the \u201cRFP\u201d) is an invitation by the Cowichan Valley Regional District (the \u201cCVRD\u201d)  to prospective proponents to submit proposals for Alarm Monitoring Services for Various CVRD Facilities.The CVRD requires the provision of fire alarm monitoring services, security alarm monitoring services, ammonia alarm monitoring services, environmental alarm monitoring services, and related support services for various sites located throughout the CVRD's service area. The purpose of this requirement is to ensure the reliable monitoring of life safety and security systems at designated facilities, facilitate timely response to alarm events, and support compliance with applicable codes, standards, and operational requirements.The successful proponent will be required to provide the following general services:\u2022   Monitoring services are available 24 hours per day, 7 days per week, 365 days per year (24/7/365). \n\u2022   Ability to provide fire alarm and intrusion alarm to the majority of the sites, ammonia alarm monitoring to three recreation centers with ice arenas,   and environmental alarm monitoring to Utilities locations. \n\u2022   Fire alarm monitoring is provided through a system compatible with associated ULC-approved software or monitoring station for fire. \n\u2022   Ability to meet all response, notification, escalation, and reporting requirements described in the RFP.",
+        "ref": "RFP# 26-32",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 25th 2026, 4:00 PM MST",
+      "close_date": "Jan 14th 2027, 2:00 PM MST"
+    },
+    "https://cvrd.bonfirehub.ca/opportunities/114602": {
+      "details": {
+        "close_date": "Jan 14th 2027, 2:00 PM MST",
+        "contact_information": "Melody Liu, Purchasing@cvrd.bc.ca",
+        "days_left": "37",
+        "open_date": "Dec 4th 2026, 2:30 PM MST",
+        "project": "Fleet Insurance Broker Services",
+        "project_description": "This Request for Proposals (the \u201cRFP\u201d) is an invitation by the Cowichan Valley Regional District (the \u201cCVRD\u201d) to prospective proponents to submit proposals for Fleet Insurance Broker Services, as further described in Section A of the RFP Particulars (Appendix D) (the \u201cDeliverables\u201d).The CVRD is seeking proposals from authorized ICBC insurance brokers with commercial fleet insurance experience to provide Fleet Vehicle Insurance Services including but not limited to, the review, management and preparation of vehicle insurance and licensing. In general, the successful proponent must meet the following requirements:\u2022 Be an authorized ICBC insurance broker with a minimum five-year fleet insurance experience;\n\u2022 Have financial resources to support fleet renewal including acceptance of MasterCard;\n\u2022 Have a local office in Duncan, BC, or in close proximity to the CVRD\u2019s office, to provide responsive, convenient and timely services.\n\u2022 Available support up to 4:30 PM local time weekdays.",
+        "ref": "RFP# 26-34",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 4th 2026, 2:30 PM MST",
+      "close_date": "Jan 14th 2027, 2:00 PM MST"
+    },
+    "https://fnha.bonfirehub.ca/opportunities/113231": {
+      "details": {
+        "close_date": "Dec 16th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "8",
+        "open_date": "Nov 4th 2026, 1:30 PM MST",
+        "project": "General Contractor for Hazelton Project",
+        "project_description": "The First Nations Health Authority (FNHA) is seeking proposals from qualified General Contractors to deliver the FNHA Tenant Improvement Scope under a stipulated price construction contract based on CCDC 2 for the Tenant Improvement and Landlord base building upgrades for Wilp D'mootx - Nec'a Yikh Primary Care Centre Project.",
+        "ref": "2027RFP-15",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3
+    },
+    "https://fnha.bonfirehub.ca/opportunities/113965": {
+      "details": {
+        "close_date": "Dec 18th 2026, 2:00 PM MST",
+        "contact_information": "Viktoriia, FNHA.Contracts@fnha.ca",
+        "days_left": "10",
+        "open_date": "Nov 20th 2026, 2:00 PM MST",
+        "project": "Oral Health Sundries and Supplies",
+        "project_description": "The FNHA intends to enter into an agreement with one or multiple vendors for the provision and delivery of dental supplies and sundries on an as-needed basis for the COHI and COHS Programs.",
+        "ref": "2027RFP-17",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101762": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Electrical Contractors",
+        "project_description": "PURPOSEThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for electrical contracting services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Electrical Contractor services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE:  If your firm is already pre-qualified, no further action is required.  However, firms may re-apply to:\u2022  Increase threshold limits:  Provide references for recently completed projects demonstrating higher contract values and relevant experience.\n\u2022  Update pre-qualification categories:  Modify existing scopes (e.g., Acute and/or Non-Acute Care projects).*** FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.***Submission Time:  Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-ELEC",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101835": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Architectural Services",
+        "project_description": "PURPOSEThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Architectural services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Architectural services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).*** FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion. ***Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-AS",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101838": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Asset Management Consulting Services",
+        "project_description": "PURPOSEThe Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Asset Management Consulting Services in connection health care projects for one or more of the types of management services including:a)  Asset Management Advisory\nb)  Coordination & Facilitation\nc)  Set up of O&M\nd)  Review of O&MA copy of prequalified lists are located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities/#.W-CQs_lKiMThese opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).*** FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion. ***Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-AMC",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101841": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Clinical Health Service Planning and/or Business Case Pre-Planning Services",
+        "project_description": "PURPOSEThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Clinical Health Service Planning (CHSP) and/or Business Case Pre-Planning  Services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for CHSP in connection with Acute & Community/Residential Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).*** FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion. ***Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-CHSP",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101844": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Flooring Contractors",
+        "project_description": "PURPOSEThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Flooring contracting services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Flooring contractor in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-FC",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101861": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for General Contractor Services and/or Construction Management",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for General Contractor services and/or Construction Management services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for General Gontractor and/or Construction Management services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunitiesThese opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:  Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-GC-CM",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101862": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Hazardous Materials Abatement Contractors",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Hazardous Materials Abatement contracting services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Hazardous Materials Abatement Contractor  services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-HM",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101864": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Insulation Contractors",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Insulation contracting services for projects carried out by any of the Health Authorities.The Health Authories\u2019 objective is to maintain a list of firms that are prequalified for Insulation Contractor services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-INC",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101866": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Lighting Contractors",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Lighting contractor services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Lighting contractor services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunitiesThese opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-LC",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101867": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Mechanical Contractors",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Mechanical Contractor services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Mechanical Contractor services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-MECH",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101868": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Painting Contractor",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Painting contracting services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Painting Contractor services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunitiesThese opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-PC",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101869": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Project Management Services",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Project Management Services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Project Management Services in connection with Large Projects (2M and above) and/or Small Projects (up to 2M).The pre-qualified list created under this RFPQ will replace the existing pre-qualification list maintained by Facilities Management Procurement (FMP), a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunitiesThese opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:  Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-PMS",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101873": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Restoration Contractors",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Restoration Contractor services for projects carried out by any of the Health Authorities.The Health Authorites\u2019 objective is to maintain a list of firms that are prequalified for Restoration Contractor services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-RC",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101910": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Roofing Contractors",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Roofing contractor services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Roofing Contractor services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities.These opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-ROOF",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101912": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Functional Programming & Master Programming Services",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Functional Programming and/or Master Programming Services for projects carried out by any of the Health Authorities.The Health Authorities\u2019 objective is to maintain a list of firms that are prequalified for Functional Programming and/or Master Programming Services in connection with Acute Care Projects and/or Community Care/Residential Care Projects.The pre-qualified list created under this RFPQ will replace the existing pre-qualification list maintained by  Facilities Management Procurement (FMP), a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunities/#.W-CQs_lKiMThese opportunities are available to both new firms that meet the prequalification criteria and currently prequalified firms that wish to submit a comprehensive package for threshold review.NOTE: If your firm is already pre qualified, no further action is required.  However, firms may submit an application if they wish to be considered for an additional discipline, request a review to increase thresholds by providing current completed project references that demonstrate higher project values and relevant experience, or update their existing pre qualification category (e.g., Acute and/or Non Acute Care projects).FMP reserves the right to extend the closing date and/or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time:    Open and Ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-FPS",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/101915": {
+      "details": {
+        "close_date": "Jan 29th 2027, 3:00 PM MST",
+        "contact_information": "Diana Van Tiel, diana.vantiel@fraserhealth.ca",
+        "days_left": "52",
+        "open_date": "Jan 26th 2026, 3:00 PM PST",
+        "project": "RFPQ for Professional Engineers",
+        "project_description": "PurposeThe purpose of this request for pre-qualification (\u201cRFPQ\u201d) is to invite interested parties to submit Responses indicating their interests in, and qualifications for, becoming pre-qualified to participate in future procurement processes for Professional Engineering Services for projects carried out by any of the Health Authorities.The Health  Authorities\u2019 objective is to maintain a list of firms that are prequalified for Professional Engineering services in connection with Acute Care Projects and/or Non-Acute Care Projects, a copy of which is located at the following link:https://www.fraserhealth.ca/about-us/business-opportunitiesNote: Please submit one complete application for each required discipline (e.g., Acoustical, Civil, Commissioning, etc.). Each submission should include supporting project references that reflect work performed for that specific discipline.FMP reserves the right to extend the closing date and/or cancel this RFPQ, or any Pre-Qualified List established under it, at any time at its sole discretion.Submission Time: Open and ongoing until cancelled by FMP.",
+        "ref": "RFPQ26-PE",
+        "status": "Open",
+        "type": "RFPQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Jan 26th 2026, 3:00 PM PST",
+      "close_date": "Jan 29th 2027, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/113232": {
+      "details": {
+        "close_date": "Apr 1st 2028, 12:00 AM MST",
+        "contact_information": "Boris Kamaldin, cmosourcing@fraserhealth.ca",
+        "days_left": "479",
+        "open_date": "Nov 4th 2026, 9:00 AM MST",
+        "project": "Long-Term Care Bed Capacity \u2013 Fraser Health Region",
+        "project_description": "Fraser Health is inviting expressions of interest from organizations that may be able to provide long-term care (LTC) bed capacity within the Fraser Health region. The purpose of this request is to understand potential availability, location, capacity, readiness and timing. Fraser Health is initially exploring opportunities involving approximately 75\u2013125 beds, subject to confirmation of program requirements. This RFEOI is issued solely for market engagement and information gathering purposes and does not constitute a Request for Proposals (RFP), tender call, offer to contract, or commitment by Fraser Health to proceed with any procurement process. Fraser Health reserves the right to modify, suspend, or cancel this RFEOI and any subsequent procurement activities at its sole discretion.",
+        "ref": "FHA-RFEOI-LTC-2026-001",
+        "status": "Open",
+        "type": "EOI"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 4th 2026, 9:00 AM MST",
+      "close_date": "Apr 1st 2028, 12:00 AM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/113358": {
+      "details": {
+        "close_date": "Dec 11th 2026, 3:00 PM MST",
+        "contact_information": "",
+        "days_left": "3",
+        "open_date": "Nov 5th 2026, 3:00 PM MST",
+        "project": "Construction Management Services to the GFS Utilities Upgrade Project",
+        "project_description": "Vancouver Coastal Health Authority (\u201cthe Authority\u201d) has issued this Request for Proposals (\u201cRFP\u201d), for the purpose of inviting proposals from qualified proponents to undertake the services described in Appendix \u2018A\u2019 to this RFP (the \u201cServices\u201d) with respect to the Project described in Appendix \u2018A\u2019 (the \u201cProject\u201d).Pre-qualified Construction Management Firms:\nOnly firms pre-qualified for both Construction Manager and General Contractor by the Authority for Acute Care projects greater than $5 million may respond to this RFP. The Authority will not consider proposals from a firm not already pre-qualified for Acute Care projects greater than $5 million, as both Construction Manager and General Contractor. \nThe pre-qualification list may be viewed at the Fraser Health website:         http://www.fraserhealth.ca/about-us/business-opportunities/Site Visit - Mandatory:\nThe Authority will arrange a site visit for the benefit of interested Proponents who are preparing Proposals.  Site visit date and time will be provided via Addendum #1.\nDate:   To be provided via Addendum #1\nTime:   To be provided via Addendum #1\nMeeting Location:   GF Strong Rehabilitation Centre - 4255 Laurel St, Vancouver, BC V5Z 2G9",
+        "ref": "40018_CM_RFP",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 5th 2026, 3:00 PM MST",
+      "close_date": "Dec 11th 2026, 3:00 PM MST"
+    },
+    "https://fraserhealth.bonfirehub.ca/opportunities/113922": {
+      "details": {
+        "close_date": "Dec 14th 2026, 3:00 PM MST",
+        "contact_information": "",
+        "days_left": "6",
+        "open_date": "Nov 23rd 2026, 4:00 PM MST",
+        "project": "Construction Management Services for the Robert and Lily Lee 3rd Floor Clinic",
+        "project_description": "Vancouver Coastal Health has issued this Request for Proposals (\u201cRFP\u201d), for the purpose of inviting proposals from qualified proponents to undertake the services described in Appendix \u2018A\u2019 to this RFP (the \u201cServices\u201d) with respect to the Project described in Appendix \u2018A\u2019 (the \u201cProject\u201d).Pre-qualified Construction Management Firms:\nOnly Construction Management firms prequalified by the Authority for Non-Acute Care Projects between $150K and $1M or above may respond to this RFP. The Authority will not consider a Proposal from a firm not already prequalified Non-Acute Care Projects between $150K and $1M or above.The pre-qualification list may be viewed at the Fraser Health website:\nhttp://www.fraserhealth.ca/about-us/business-opportunities/Site Visit\nThe Authority has arranged a site visit for the benefit of interested Proponents who are preparing Proposals.  The site visit is MANDATORY for the interested CMs. The date and time of site visit(s) are as noted below:Date:               December 1st, 2026. \nTime:               1:00 pm local time\nMeeting Location:   1669 East Broadway, Vancouver BC\nSite:               Robert and Lily Lee Community Health CentreInquiries\nProponents should direct all inquiries regarding the RFP to the Contact Person by email to the email address set out on the cover page of this RFP.\nAll inquiries regarding this RFP, including with respect to the Services and the Work, should be directed to the Contact Person by e-mail. Inquiries and responses may be recorded and may be distributed to all Proponents at the discretion of the Authority. Information obtained from any person or source other than the Contact Person may not be relied upon.RFP Contact Person: Raymond Li \nEmail raymond.li@bcshs.ca",
+        "ref": "VCH50312 CMRFP",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 23rd 2026, 4:00 PM MST",
+      "close_date": "Dec 14th 2026, 3:00 PM MST"
+    },
+    "https://icbc.bonfirehub.ca/opportunities/112062": {
+      "details": {
+        "close_date": "Jan 14th 2027, 12:00 PM MST",
+        "contact_information": "",
+        "days_left": "37",
+        "open_date": "Dec 1st 2026, 8:00 AM MST",
+        "project": "Driver Licensing: Business Transformation and Process Modernization Services (Reissued)",
+        "project_description": "ICBC is seeking vendors with demonstrated experience, capabilities, and expertise to support the modernization of Driver Licensing Services across three service categories:\u2022 Category 1 \u2013 Strategy and Service Enablement\n\u2022 Category 2 \u2013 Organization and People Enablement\n\u2022 Category 3 \u2013 Design and Delivery",
+        "ref": "NRFP 9235",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 1st 2026, 8:00 AM MST",
+      "close_date": "Jan 14th 2027, 12:00 PM MST"
+    },
+    "https://icbc.bonfirehub.ca/opportunities/112466": {
+      "details": {
+        "close_date": "Dec 11th 2026, 9:00 AM MST",
+        "contact_information": "",
+        "days_left": "2",
+        "open_date": "Nov 10th 2026, 5:00 PM MST",
+        "project": "Customer Identity and Access Management Solution",
+        "project_description": "ICBC is seeking proposals from qualified vendors regarding Customer Identity and Access Management (CIAM) solutions that can provide a modern, scalable, cloud-native platform to support customer, partner, and representative access to ICBC digital services. The objective is to establish a common identity platform that reduces duplication across applications, improves security and user experience, supports varying levels of identity assurance, and enables future digital service initiatives. The solution must support business-to-consumer (B2C), business-to-business (B2B), and business-to-business-to-consumer (B2B2C) use cases while providing a consistent and secure identity experience across ICBC's external-facing services.",
+        "ref": "NRFP 9382",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 10th 2026, 5:00 PM MST",
+      "close_date": "Dec 11th 2026, 9:00 AM MST"
+    },
+    "https://icbc.bonfirehub.ca/opportunities/113112": {
+      "details": {
+        "close_date": "Dec 30th 2026, 12:00 PM MST",
+        "contact_information": "",
+        "days_left": "22",
+        "open_date": "Nov 23rd 2026, 2:00 PM MST",
+        "project": "Architecture & Interior Design",
+        "project_description": "This Negotiated Request for Proposal is for Architectural and Interior Design Services to complement ICBC\u2019s internal Facilities Services team on engagements of varying size and scope from small projects (under $10,000) to large scale projects (over $1,000,000), across ICBC locations in British Columbia.",
+        "ref": "8683",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 23rd 2026, 2:00 PM MST",
+      "close_date": "Dec 30th 2026, 12:00 PM MST"
+    },
+    "https://icbc.bonfirehub.ca/opportunities/114095": {
+      "details": {
+        "close_date": "Jan 5th 2027, 12:00 PM MST",
+        "contact_information": "",
+        "days_left": "28",
+        "open_date": "Nov 24th 2026, 12:00 PM MST",
+        "project": "Tax Advisory Services",
+        "project_description": "ICBC is seeking tax consulting services with respect to the application of commodity and other taxes on ICBC operations to ensure ICBC is in compliance with applicable tax laws.\nThrough this NRFP, ICBC is seeking to enter into a five (5) year agreement with a successful Proponent for the provision of Tax Consulting Services. Areas of taxable activities include but are not limited to:\u2022   Insurance\n\u2022   Investments \u2013 global and domestic investments\n\u2022   Real Estate \u2013 property management\n\u2022   Claims payments\n\u2022   Salvage\n\u2022   Road safety - agreements with other organizations\n\u2022   Pay and benefits\n\u2022   Management and Confidential Pension Plan",
+        "ref": "NRFP 9161",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 24th 2026, 12:00 PM MST",
+      "close_date": "Jan 5th 2027, 12:00 PM MST"
+    },
+    "https://icbc.bonfirehub.ca/opportunities/114420": {
+      "details": {
+        "close_date": "Jan 8th 2027, 12:00 PM MST",
+        "contact_information": "",
+        "days_left": "31",
+        "open_date": "Dec 2nd 2026, 7:00 PM MST",
+        "project": "F5 Value-Added Reseller (VAR)",
+        "project_description": "ICBC is seeking to procure a qualified F5 authorized Value-Added Reseller (VAR) for the supply and support of F5 BIG-IP products and associated services required to maintain, refresh, and support, ICBC's enterprise application delivery and security capabilities.",
+        "ref": "NRFP 9378",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 2nd 2026, 7:00 PM MST",
+      "close_date": "Jan 8th 2027, 12:00 PM MST"
+    },
+    "https://islandhealth.bonfirehub.ca/opportunities/113889": {
+      "failures": 1,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796701605.8454583,
+      "visits": 1
+    },
+    "https://islandhealth.bonfirehub.ca/opportunities/113979": {
+      "details": {
+        "close_date": "Dec 18th 2026, 2:00 PM MST",
+        "contact_information": "Parmeet Kaur, Parmeet.Mahajan@bcshs.ca",
+        "days_left": "10",
+        "open_date": "Nov 23rd 2026, 9:30 AM MST",
+        "project": "Janitorial Services at 546 Yates Street, Victoria BC",
+        "project_description": "Island Health is seeking a qualified commercial and healthcare janitorial contractor to deliver janitorial services, in compliance with Island Health Infection Prevention and Control (IPAC) and Environmental Support Services (ESS) standards.There will be a mandatory pre-tender meeting (site visit) on November 27, 2026 at 9:30 a.m., at 546 Yates Street, Victoria BC.",
+        "ref": "2026 - 1807",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 23rd 2026, 9:30 AM MST",
+      "close_date": "Dec 18th 2026, 2:00 PM MST"
+    },
+    "https://islandhealth.bonfirehub.ca/opportunities/114073": {
+      "details": {
+        "close_date": "Dec 23rd 2026, 2:00 PM MST",
+        "contact_information": "Parmeet Kaur, Parmeet.Mahajan@bcshs.ca",
+        "days_left": "15",
+        "open_date": "Nov 23rd 2026, 3:00 PM MST",
+        "project": "Janitorial Services at 530 Fraser Street, Esquimalt BC",
+        "project_description": "Island Health is seeking a qualified commercial and healthcare janitorial contractor to deliver janitorial services, in compliance with Island Health Infection Prevention and Control (IPAC) and Environmental Support Services (ESS) standards.There will be a mandatory pre-tender meeting (site visit) on November 30, 2026 at 10:00 AM, at 530 Fraser Street, Esquimalt BC.",
+        "ref": "2026 - 1818",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 23rd 2026, 3:00 PM MST",
+      "close_date": "Dec 23rd 2026, 2:00 PM MST"
+    },
+    "https://northcowichan.bonfirehub.ca/opportunities/114693": {
+      "details": {
+        "close_date": "Jan 11th 2027, 11:30 PM MST",
+        "contact_information": "",
+        "days_left": "34",
+        "open_date": "Dec 9th 2026, 10:00 AM MST",
+        "project": "North Cowichan Urban Forest Strategy",
+        "project_description": "This Request for Proposals (the \u201cRFP\u201d) is an invitation by the District of North Cowichan (the \u201cDistrict\u201d) to prospective proponents to submit proposals for an Urban Forest Strategy  (UFS), including:\n\u2022   a 20-year UFS; \n\u2022   a municipality-wide land cover classification and an updated tree canopy map; and \n\u2022   a costed five-year implementation plan and a planting pilot proposal,\nas further described in Section A of the RFP Particulars (Appendix B) (the \u201cDeliverables\u201d).",
+        "ref": "2026-24",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796836686.3087785,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 1,
+      "open_date": "Dec 9th 2026, 10:00 AM MST",
+      "close_date": "Jan 11th 2027, 11:30 PM MST"
+    },
+    "https://pryceadvisory.bonfirehub.ca/opportunities/113257": {
+      "details": {
+        "close_date": "Jan 12th 2027, 2:00 PM MST",
+        "contact_information": "Chris Sheel, chris@pryceadvisory.com",
+        "days_left": "35",
+        "open_date": "Dec 7th 2026, 8:00 PM MST",
+        "project": "Supply and Deliver Fleet Utility Trucks",
+        "project_description": "The City of Langley is inviting Responses from qualified Suppliers, for the Supply and Delivery of up to four (4) new Fleet Utility Trucks (white in color) as follows:\n\u2022   Two (2) Class 4 or 5 (dual axle) pickup truck(s) \u2013 with Crane and Service Body Package\n\u2022   One (1) Class 3 (single axle) pickup truck \u2013 with Invertor Package and Power Tailgate\n\u2022   One (1) Class 3 (single axle) pickup truck \u2013 with Invertor Package\nThe City prefers a single supplier providing a fully integrated solution with appropriately sized cab / chassis complete with upfitted service body for provision of the Class 5 trucks. Some upfitting is also required for one of the Class 3 trucks, and the City encourages single suppliers to submit Quotes for all units to achieve economy of scale pricing advantages. The City intends to purchase these vehicles outright and proposals for leasing will not be evaluated or considered at this time.",
+        "ref": "2026-021",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 7th 2026, 8:00 PM MST",
+      "close_date": "Jan 12th 2027, 2:00 PM MST"
+    },
+    "https://pryceadvisory.bonfirehub.ca/opportunities/113646": {
+      "details": {
+        "close_date": "Dec 15th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "7",
+        "open_date": "Nov 13th 2026, 3:00 PM MST",
+        "project": "Design, Build, Supply and Install One Aviation Fuel Tank Upgrade",
+        "project_description": "The Columbia Shuswap Regional District (CSRD) is seeking proposals from qualified, specialized contractors to complete a turnkey Design, Build, Supply, and Install project to upgrade the above-ground Jet A-1 aviation fuel storage at the Revelstoke Airport (CYRV).",
+        "ref": "2026-075-0049-01",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 13th 2026, 3:00 PM MST",
+      "close_date": "Dec 15th 2026, 2:00 PM MST"
+    },
+    "https://pryceadvisory.bonfirehub.ca/opportunities/113647": {
+      "details": {
+        "close_date": "Dec 9th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "< 1",
+        "open_date": "Nov 13th 2026, 3:30 PM MST",
+        "project": "Library Janitorial Services",
+        "project_description": "This Request for Quotations (the \u201cRFQ\u201d) is an invitation by the Corporation of the City of Nelson (the \u201cCity\u201d) to prospective respondents to submit quotations for 2026-RFQ-13 Library Janitorial Services, as further described in Section A of the RFQ Particulars (Appendix B) (the \u201cDeliverables\u201d). \nThe City of Nelson is requesting responses from qualified respondents to provide janitorial services at the Nelson & District Municipal Library located at 602 Stanley Street.\nThe term is three (3) years with two (2), one (1) year options to renew starting February 1, 2027.",
+        "ref": "2026-RFQ-13",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 13th 2026, 3:30 PM MST",
+      "close_date": "Dec 9th 2026, 2:00 PM MST"
+    },
+    "https://pryceadvisory.bonfirehub.ca/opportunities/113956": {
+      "details": {
+        "close_date": "Dec 15th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "7",
+        "open_date": "Nov 20th 2026, 11:00 AM MST",
+        "project": "Biosolids Material Hauling",
+        "project_description": "This Request for Quotations (the \u201cRFQ\u201d) is an invitation by the Corporation of the City of Nelson (the \u201cCity\u201d) to prospective respondents to submit quotations for 2026-RFQ-12 Biosolids Material Hauling\nThe City of Nelson is requesting responses from qualified proponents to provide all services, labour, and equipment necessary for the removal of biosolid waste from the City of Nelson Sewage Treatment Plant located at 1954 Hwy 3A.\nTerm is two (2) years with three (3), one (1) year options to renew starting February 1, 2027.",
+        "ref": "2026-RFQ-12",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 20th 2026, 11:00 AM MST",
+      "close_date": "Dec 15th 2026, 2:00 PM MST"
+    },
+    "https://pryceadvisory.bonfirehub.ca/opportunities/114086": {
+      "details": {
+        "close_date": "Dec 21st 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "13",
+        "open_date": "Nov 24th 2026, 10:00 AM MST",
+        "project": "Design, Supply and Install of One (1) Emergency Vehicle Exhaust Extraction System",
+        "project_description": "The Columbia Shuswap Regional District is inviting Proposals from qualified contractors to design, supply and install one (1) Emergency Vehicle Exhaust Extraction System, located at the Scotch Creek/Lee Creek Fire Hall, 1435 Beatty Road, Scotch Creek, BC, V0E 1M5.\nInstallation for this project needs to be complete as soon as possible and no later than March 31, 2027.",
+        "ref": "2026-048-0076-01",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 24th 2026, 10:00 AM MST",
+      "close_date": "Dec 21st 2026, 2:00 PM MST"
+    },
+    "https://pryceadvisory.bonfirehub.ca/opportunities/114087": {
+      "details": {
+        "close_date": "Dec 21st 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "13",
+        "open_date": "Nov 24th 2026, 11:30 AM MST",
+        "project": "Compostable Waste Hauling Services",
+        "project_description": "The Columbia Shuswap Regional District is inviting Proposals from qualified contractors, for the hauling of compostable waste from the Salmon Arm Refuse Disposal Site to the Stsw\u00e9kstem Engineered Waste Management Facility, locate in Kamloops, BC or the Revelstoke Landfill, located at 330 Westside Road, Revelstoke BC \nThe term of this agreement is for a period of three (3) years, with two (2), one (1) year options to renew, beginning January 15, 2027.",
+        "ref": "2027-218-0009-03",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 24th 2026, 11:30 AM MST",
+      "close_date": "Dec 21st 2026, 2:00 PM MST"
+    },
+    "https://pryceadvisory.bonfirehub.ca/opportunities/114312": {
+      "details": {
+        "close_date": "Dec 30th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "22",
+        "open_date": "Nov 28th 2026, 10:30 PM MST",
+        "project": "Supply and Delivery of One (1) Tractor with Side (Mid) Mount Flail Mower",
+        "project_description": "This Request for Quote (the \u201cRFQ\u201d) is an invitation by the City of Powell River (the City\u201d) to interested and qualified parties (\u201cRespondents\u201d) to submit non-binding quotations for the Supply and Delivery of One (1) New Tractor with Side (Mid) Mount Flail Mower",
+        "ref": "1220-20-0710",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 28th 2026, 10:30 PM MST",
+      "close_date": "Dec 30th 2026, 2:00 PM MST"
+    },
+    "https://saanich.bonfirehub.ca/opportunities/113526": {
+      "details": {
+        "close_date": "Dec 15th 2026, 3:00 PM MST",
+        "contact_information": "Sofie Gregory, purchase@saanich.ca",
+        "days_left": "7",
+        "open_date": "Nov 10th 2026, 3:30 PM MST",
+        "project": "Design Services - Shelbourne Green Infrastructure Project",
+        "project_description": "This Request for Proposals is an invitation by the Corporation of the District of Saanich to prospective proponents to submit proposals for Design Services - Shelbourne Green Infrastructure Project as further described in Section A of the RFP Particulars.The District is looking to advance its climate and biodiversity objectives by identifying and designing sites for at least 256 trees and a limited number of raingardens within the Shelbourne Neighbourhood and lands alongside Shelbourne Street within the Gordon Head Neighbourhood up to Torquay Drive. The work will include landscape designs, IFC drawings for raingardens at a limited number of sites, cost estimates, and a brief environmental report.",
+        "ref": "RFP 26-236",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 10th 2026, 3:30 PM MST",
+      "close_date": "Dec 15th 2026, 3:00 PM MST"
+    },
+    "https://saanich.bonfirehub.ca/opportunities/113877": {
+      "details": {
+        "close_date": "Dec 15th 2026, 3:00 PM MST",
+        "contact_information": "Howard Carr, purchase@saanich.ca",
+        "days_left": "7",
+        "open_date": "Nov 19th 2026, 11:00 AM MST",
+        "project": "Traffic Control Services",
+        "project_description": "This Request for Quotations is an invitation by the Corporation of the District of Saanich to prospective respondents to submit non-binding quotations for Traffic Control Services, as further described in Section A of the RFQ Particulars.The purpose of this RFQ is to select two (2) or more qualified Respondent(s) to enter into Contract(s) for the supply and delivery of Traffic Control Services for the District of Saanich\u2019s Public Works and Parks Divisions, on an as and when requested basis.Your submission must be uploaded, submitted, and finalized prior to the Closing Date and Time. We strongly recommend that you give yourself sufficient time and at least ONE (1) day before Closing Time to begin the uploading process and to finalize your submission.",
+        "ref": "RFQ 26-242",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 19th 2026, 11:00 AM MST",
+      "close_date": "Dec 15th 2026, 3:00 PM MST"
+    },
+    "https://saanich.bonfirehub.ca/opportunities/114271": {
+      "details": {
+        "close_date": "Dec 17th 2026, 3:00 PM MST",
+        "contact_information": "Sofie Gregory, purchase@saanich.ca",
+        "days_left": "9",
+        "open_date": "Nov 26th 2026, 4:00 PM MST",
+        "project": "Supply and Install of SCBA Decontamination Washer",
+        "project_description": "This Request for Quotations is an invitation by the Corporation of the District of Saanich to prospective respondents to submit non-binding quotations for the Supply and Install of SCBA Decontamination Washer, as further described in Section A of the RFQ Particulars.",
+        "ref": "RFQ 26-247",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 26th 2026, 4:00 PM MST",
+      "close_date": "Dec 17th 2026, 3:00 PM MST"
+    },
+    "https://uvic.bonfirehub.ca/opportunities/113764": {
+      "details": {
+        "close_date": "Dec 15th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "7",
+        "open_date": "Nov 23rd 2026, 5:30 PM MST",
+        "project": "RFP 504 - Enterprise Data Centre 2 (EDC2) Building, Electrical Redundancy and Continuity Study, Project No. 26-07244",
+        "project_description": "UVic is seeking proposals from qualified engineering-led consultant teams to execute the following:\n1.  Redundancy and continuity analysis of core, existing electrical infrastructure (see attached diagram)\n2.  Review pre-existing design for quick connect load bank connections for generator testing and provide comment and integration\n3.  Review in process design for new PDCs for Island 3, B-side UPS and modifications to MDP",
+        "ref": "RFP-504",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 23rd 2026, 5:30 PM MST",
+      "close_date": "Dec 15th 2026, 2:00 PM MST"
+    },
+    "https://uvic.bonfirehub.ca/opportunities/114026": {
+      "details": {
+        "close_date": "Dec 10th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "2",
+        "open_date": "Nov 26th 2026, 2:00 PM MST",
+        "project": "NOI 510 - Carbon Modelling Services.",
+        "project_description": "Notice is hereby given by the University of Victoria of its intent to direct award a contract to Tayo Climate Partners to provide the required carbon modelling services.In the event that no other potential suppliers come forward with a Statement of Capabilities meeting the requirements outlined in this NOI before the Closing Date/Time, the contract may be direct awarded to the pre-selected supplier.",
+        "ref": "NOI-510",
+        "status": "Open",
+        "type": "NOI"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 26th 2026, 2:00 PM MST",
+      "close_date": "Dec 10th 2026, 2:00 PM MST"
+    },
+    "https://uvic.bonfirehub.ca/opportunities/114085": {
+      "details": {
+        "close_date": "Jan 12th 2027, 3:00 PM MST",
+        "contact_information": "",
+        "days_left": "35",
+        "open_date": "Nov 30th 2026, 11:00 AM MST",
+        "project": "RFT 512 - Library (LIB) Integrated Projects L3 Grad Studies",
+        "project_description": "Renovation Project",
+        "ref": "RFT-512",
+        "status": "Open",
+        "type": "RFT"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 30th 2026, 11:00 AM MST",
+      "close_date": "Jan 12th 2027, 3:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/111508": {
+      "details": {
+        "close_date": "Mar 17th 2027, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "99",
+        "open_date": "Sep 17th 2026, 8:00 AM PDT",
+        "project": "Crystal Pool & Wellness Centre Replacement Project \u2013 Notice of Design-Assist RFPs",
+        "project_description": "Notice of Design-Assist Request for Proposals",
+        "ref": "26-CP&WC1",
+        "status": "Open",
+        "type": "Other"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Sep 17th 2026, 8:00 AM PDT",
+      "close_date": "Mar 17th 2027, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/113136": {
+      "details": {
+        "close_date": "Dec 11th 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "3",
+        "open_date": "Nov 23rd 2026, 11:00 AM MST",
+        "project": "Supply and Delivery of Network Equipment, Software, Licenses and Related Accessories",
+        "project_description": "The City of Victoria Information Technology Department is seeking proposals from qualified suppliers for the supply and delivery of networking equipment, software, subscriptions, licenses, optics, transceivers, cables, power supplies, accessories, and related products on an \u201cas and when required\u201d basis.",
+        "ref": "RFP 26-107",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 23rd 2026, 11:00 AM MST",
+      "close_date": "Dec 11th 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/113608": {
+      "details": {
+        "close_date": "Dec 17th 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "9",
+        "open_date": "Nov 12th 2026, 1:30 PM MST",
+        "project": "Topaz Park Phase 2 Construction - Leash Optional Area & North Path",
+        "project_description": "The City of Victoria is seeking a qualified Contractor for the construction of a fenced leash optional area (LOA) with supporting amenities at Topaz Park in Victoria, BC. The scope includes all work necessary to complete the leash optional area as detailed in the attached Issued for Tender (IFT) drawing and specification packages.",
+        "ref": "T 26-111",
+        "status": "Open",
+        "type": "ITT"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 12th 2026, 1:30 PM MST",
+      "close_date": "Dec 17th 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/113806": {
+      "details": {
+        "close_date": "Dec 23rd 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "15",
+        "open_date": "Nov 18th 2026, 10:00 AM MST",
+        "project": "SOFMC Facility Condition & Capital Program Development",
+        "project_description": "The City of Victoria is seeking proposals from qualified professionals to provide consultant services for assessment, options analysis, program development, detailed design, and implementation for a multi-year program of repair or replacement for roof and envelope systems at multiple facilities.",
+        "ref": "RFP 26-114",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 18th 2026, 10:00 AM MST",
+      "close_date": "Dec 23rd 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/113824": {
+      "details": {
+        "close_date": "Dec 16th 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "8",
+        "open_date": "Nov 18th 2026, 12:00 PM MST",
+        "project": "Environmental Consulting Services - Crystal Pool & Wellness Centre Replacement Project",
+        "project_description": "The City of Victoria is requesting proposals from qualified consultants to provide Professional Environmental Consulting Services for the future Crystal Pool and Wellness Centre Replacement Project.",
+        "ref": "RFP 26-115",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 18th 2026, 12:00 PM MST",
+      "close_date": "Dec 16th 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/113958": {
+      "details": {
+        "close_date": "Dec 15th 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "7",
+        "open_date": "Nov 20th 2026, 11:00 AM MST",
+        "project": "EVSE Installation \u2013 Beacon Hill Park Yard",
+        "project_description": "The Work comprises the installation, relocation, testing, commissioning, and documentation of electric vehicle supply equipment and associated electrical, communication, civil, and restoration works at Beacon Hill Park. The technical basis for the Work is the drawing package titled \u201cCity of Victoria Electrical Vehicle Supply Equipment 100 Cook St, Victoria BC,\u201d including sheets E-000 through E-100.",
+        "ref": "T 26-117",
+        "status": "Open",
+        "type": "ITT"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 20th 2026, 11:00 AM MST",
+      "close_date": "Dec 15th 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/114279": {
+      "details": {
+        "close_date": "Dec 24th 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "16",
+        "open_date": "Nov 27th 2026, 9:00 AM MST",
+        "project": "Save On Foods Memorial Centre - Refrigeration System Upgrade",
+        "project_description": "The City of Victoria is seeking proposals from qualified proponents for the Save-On-Foods Memorial Centre (SOFMC) Refrigeration System Upgrade. The selected Proponent will be responsible for providing all labour and materials required to complete all aspects of the work as detailed in the drawing and specification packages.",
+        "ref": "RFP 26-118",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 27th 2026, 9:00 AM MST",
+      "close_date": "Dec 24th 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/114341": {
+      "details": {
+        "close_date": "Jan 8th 2027, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "31",
+        "open_date": "Nov 30th 2026, 9:00 AM MST",
+        "project": "The Ferns - City of Victoria Tenant Improvement",
+        "project_description": "The City of Victoria is seeking proposals from qualified proponents for the construction of office space interior fit out within a base building shell. The selected Proponent will be responsible for supplying and installing the labour and materials required to complete all aspects of the work as detailed in the drawing and specification packages.",
+        "ref": "RFP 26-119",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 30th 2026, 9:00 AM MST",
+      "close_date": "Jan 8th 2027, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/114383": {
+      "details": {
+        "close_date": "Dec 15th 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "7",
+        "open_date": "Dec 1st 2026, 9:00 AM MST",
+        "project": "Consulting Services - Victoria Conference Centre Washroom Renovations",
+        "project_description": "The City of Victoria is seeking offers from qualified architectural consulting firms to provide design, permit documentation, tender assistance and construction-phase architectural services for renovations to existing public washrooms at the Victoria Conference Centre, 720 Douglas Street, Victoria, BC. The work must be planned around the continued operation of the facility and phased construction in 2027 and 2028.",
+        "ref": "RFO 26-120",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 1st 2026, 9:00 AM MST",
+      "close_date": "Dec 15th 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/114428": {
+      "details": {
+        "close_date": "Dec 9th 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "< 1",
+        "open_date": "Dec 1st 2026, 4:00 PM MST",
+        "project": "Hydraulic Drop Deck Equipment Trailer",
+        "project_description": "You are invited to submit an offer and delivery date for the supply of the following to the City of Victoria:One hydraulic drop deck equipment trailer, as described below, to be used to transport the City\u2019s 2018 Caterpillar CC24B roller.",
+        "ref": "RFO 26-121",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 1st 2026, 4:00 PM MST",
+      "close_date": "Dec 9th 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/114459": {
+      "details": {
+        "close_date": "Dec 23rd 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "15",
+        "open_date": "Dec 2nd 2026, 9:00 AM MST",
+        "project": "Mechanical Consulting Services - HVAC Upgrade Print Shop",
+        "project_description": "The City of Victoria is seeking proposals from qualified consultant teams to provide comprehensive engineering services for heating, ventilation and air-conditioning (HVAC). This project requires expertise in mechanical, electrical, and controls design, spanning from the detailed design phase through to tender support, construction administration, and final inspection. \nThe upgrades will be implemented at the City of Victoria Print Shop, located at 14 Centennial Square, Victoria BC.",
+        "ref": "RFO 26-122",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 2nd 2026, 9:00 AM MST",
+      "close_date": "Dec 23rd 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/114598": {
+      "details": {
+        "close_date": "Dec 10th 2026, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "2",
+        "open_date": "Dec 4th 2026, 8:00 AM MST",
+        "project": "Supply and Delivery of Light Poles, Skirts and Fixtures \u2013 Stadacona Park and Viaduct Park",
+        "project_description": "The City is seeking offers for the supply and delivery of the following light fixtures, poles and pole skirts.Stadacona Park & Viaduct Park",
+        "ref": "RFO 26-123",
+        "status": "Open",
+        "type": "RFQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 4th 2026, 8:00 AM MST",
+      "close_date": "Dec 10th 2026, 4:00 PM MST"
+    },
+    "https://victoria.bonfirehub.ca/opportunities/114741": {
+      "details": {
+        "close_date": "Jan 5th 2027, 4:00 PM MST",
+        "contact_information": "",
+        "days_left": "28",
+        "open_date": "Dec 9th 2026, 8:00 AM MST",
+        "project": "Canada Day Production Services",
+        "project_description": "The City of Victoria is seeking proposals from qualified contractors to provide curatorial & event production services for the City of Victoria\u2019s Canada Day Celebrations.",
+        "ref": "RFP 26-124",
+        "status": "Open",
+        "type": "RFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796836686.3087785,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 1,
+      "open_date": "Dec 9th 2026, 8:00 AM MST",
+      "close_date": "Jan 5th 2027, 4:00 PM MST"
+    },
+    "https://viu.bonfirehub.ca/opportunities/112391": {
+      "details": {
+        "close_date": "Jan 13th 2027, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "36",
+        "open_date": "Nov 12th 2026, 4:00 PM MST",
+        "project": "RFSQ Advertising and Media Services",
+        "project_description": "Vancouver Island University (VIU) is seeking to establish an open roster of qualified suppliers to provide advertising and media services on an as-needed basis. Services may include strategic campaign planning, audience research, media strategy and buying, creative and production support, campaign execution, optimization, analytics, reporting, and related advisory services across television, radio, digital, print, sponsored content, and other advertising channels.The roster will support VIU\u2019s institutional marketing, communications, recruitment, brand awareness, event, program, and other campaign requirements targeting audiences locally on Vancouver Island, throughout British Columbia, and across Canada. Admission to the roster does not guarantee any assignment, minimum volume of work, or contract award.",
+        "ref": "2026-5204",
+        "status": "Open",
+        "type": "RFSQ"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 12th 2026, 4:00 PM MST",
+      "close_date": "Jan 13th 2027, 2:00 PM MST"
+    },
+    "https://viu.bonfirehub.ca/opportunities/113366": {
+      "details": {
+        "close_date": "Dec 16th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "8",
+        "open_date": "Nov 6th 2026, 1:00 PM MST",
+        "project": "New Furniture for VIU Student Housing Expansion",
+        "project_description": "To solicit proposals for the provision of New Furniture & Installation Services for VIU\u2019s new Student Housing project located at VIU\u2019s Nanaimo Campus.",
+        "ref": "2026-5203",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 6th 2026, 1:00 PM MST",
+      "close_date": "Dec 16th 2026, 2:00 PM MST"
+    },
+    "https://viu.bonfirehub.ca/opportunities/113784": {
+      "details": {
+        "close_date": "Dec 16th 2026, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "8",
+        "open_date": "Nov 18th 2026, 6:00 PM MST",
+        "project": "VIU Student Residences Management System",
+        "project_description": "The purpose of this Negotiated Request for Proposals (NRFP) is to solicit proposals from qualified and experienced suppliers for the provision, implementation, and ongoing support of a Student Housing Management System.",
+        "ref": "2026-5190",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 18th 2026, 6:00 PM MST",
+      "close_date": "Dec 16th 2026, 2:00 PM MST"
+    },
+    "https://viu.bonfirehub.ca/opportunities/113987": {
+      "details": {
+        "close_date": "Dec 22nd 2026, 2:00 PM MST",
+        "contact_information": "Karmen Yee, bidding@viu.ca",
+        "days_left": "14",
+        "open_date": "Nov 20th 2026, 5:00 PM MST",
+        "project": "Notice of Intent - Oracle Support Services",
+        "project_description": "Notice is hereby given by VIU of the intent to contract directly with Eclipsys Solutions Inc. for Oracle Support Services.Any questions or objections regarding this NOI must be sent to the NOI Contact on the cover page at bidding@viu.ca no later than December 22, 2026, 14:00 PCT.",
+        "ref": "2026-5205",
+        "status": "Open",
+        "type": "NOI"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Nov 20th 2026, 5:00 PM MST",
+      "close_date": "Dec 22nd 2026, 2:00 PM MST"
+    },
+    "https://viu.bonfirehub.ca/opportunities/114566": {
+      "details": {
+        "close_date": "Jan 7th 2027, 2:00 PM MST",
+        "contact_information": "",
+        "days_left": "30",
+        "open_date": "Dec 3rd 2026, 5:00 PM MST",
+        "project": "VIU Experiential Learning Management Software",
+        "project_description": "The purpose of this Negotiated Request for Proposals (NRFP) is to solicit proposals from qualified and experienced suppliers for the provision, implementation, and ongoing support of an experiential learning and career management system.",
+        "ref": "2026-5201",
+        "status": "Open",
+        "type": "NRFP"
+      },
+      "failures": 0,
+      "first_visit_at": 1796701605.8454583,
+      "last_visit_at": 1796836686.3087785,
+      "saved_at": 1796836686.3087785,
+      "visits": 3,
+      "open_date": "Dec 3rd 2026, 5:00 PM MST",
+      "close_date": "Jan 7th 2027, 2:00 PM MST"
+    }
+  },
+  "version": 2
 }
