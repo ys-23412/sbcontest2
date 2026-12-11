@@ -808,6 +808,42 @@
    "saved_at": 1796836686.3087785,
    "visits": 3
   },
+  "https://icbc.bonfirehub.ca/opportunities/114696": {
+   "details": {
+    "close_date": "Jan 15th 2027, 12:00 PM MST",
+    "contact_information": "",
+    "days_left": "36",
+    "open_date": "Dec 10th 2026, 1:00 PM MST",
+    "project": "Customer Insights Panel Management Services",
+    "project_description": "The ICBC Insight Panel is an online community of over 13,000 members from across the province of British Columbia. ICBC's Customer Experience team will work with the selected Proponent to provide Panel Management Services:a) The Proponent will appoint a designated person to be ICBC's primary contact (account manager) to support the program and manage platform. \nb) The Proponent will manage all communications with panel members, with support from ICBC where needed on crafting responses, addressing their questions, unsubscribe requests and updating panelist information. Estimated time required for these tasks is up to twenty-five (25) hours of time per year.c) The Proponent will conduct quarterly prize draws. Currently, the service provider conducts quarterly draws for a total of twelve (12) names based on the parameters specified by ICBC. In addition to draw the names of prize winners, the service provider is also responsible for the fulfillment of the prizes (gift cards), including notifying all prize draw winners and following up with a last chance reminder for any winners who have not responded to the initial winner notification. Beginning in April 2027, ICBC intends to increase the number of winning names drawn from twelve (12) to twenty-four (24) each quarter. \nd) The Proponent will provide an annual report to coincide with ICBC\u2019s fiscal year end (March 31 of each year) that evaluates the overall wellness and management of the ICBC Insight Panel. This written report will cover topics such as overall size, composition, and response rate of the panel, and identify gaps in the composition and provide recommendations on how to improve areas such as composition, panelist engagement, etc.e) The Proponent will conduct a panel cleaning just prior to the fiscal year end, removing those panel members who have unsubscribed and those who are non-responders from the panel to create a new, clean panel list for use in the new fiscal year.",
+    "ref": "9554",
+    "status": "Open",
+    "type": "NRFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1796975081.1360872,
+   "last_visit_at": 1796975081.1360872,
+   "saved_at": 1796975081.1360872,
+   "visits": 1
+  },
+  "https://icbc.bonfirehub.ca/opportunities/114712": {
+   "details": {
+    "close_date": "Jan 8th 2027, 12:00 PM MST",
+    "contact_information": "",
+    "days_left": "29",
+    "open_date": "Dec 10th 2026, 9:00 AM MST",
+    "project": "Corporate Gym Management services",
+    "project_description": "ICBC is looking for a qualified vendor to operate its employee gym at its new Head Office in Vancouver. The scope includes on-site gym coordination, instructor-led fitness classes, facility monitoring, and member support.",
+    "ref": "NRFP 9415",
+    "status": "Open",
+    "type": "NRFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1796975081.1360872,
+   "last_visit_at": 1796975081.1360872,
+   "saved_at": 1796975081.1360872,
+   "visits": 1
+  },
   "https://islandhealth.bonfirehub.ca/opportunities/113889": {
    "failures": 1,
    "first_visit_at": 1796701605.8454583,
@@ -1446,6 +1482,24 @@
    "last_visit_at": 1796836686.3087785,
    "open_date": "Dec 9th 2026, 8:00 AM MST",
    "saved_at": 1796836686.3087785,
+   "visits": 1
+  },
+  "https://victoria.bonfirehub.ca/opportunities/114782": {
+   "details": {
+    "close_date": "Jan 12th 2027, 4:00 PM MST",
+    "contact_information": "",
+    "days_left": "33",
+    "open_date": "Dec 10th 2026, 8:00 AM MST",
+    "project": "EVSE Installation \u2013 Public Works Yard",
+    "project_description": "The Work comprises the installation, rewiring, testing, commissioning, and documentation of electric vehicle supply equipment and associated electrical, communication, civil, and restoration works at the City of Victoria\u2019s Public Works Yard.",
+    "ref": "T 26-125",
+    "status": "Open",
+    "type": "ITT"
+   },
+   "failures": 0,
+   "first_visit_at": 1796975081.1360872,
+   "last_visit_at": 1796975081.1360872,
+   "saved_at": 1796975081.1360872,
    "visits": 1
   },
   "https://viu.bonfirehub.ca/opportunities/112391": {
