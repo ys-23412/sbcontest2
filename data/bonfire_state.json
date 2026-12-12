@@ -328,6 +328,24 @@
    "saved_at": 1796836686.3087785,
    "visits": 3
   },
+  "https://fnha.bonfirehub.ca/opportunities/114858": {
+   "details": {
+    "close_date": "Jan 22nd 2027, 2:00 PM MST",
+    "contact_information": "",
+    "days_left": "42",
+    "open_date": "Dec 11th 2026, 12:30 PM MST",
+    "project": "General Contractor for Fraser West  -Tenant Improvement - FNPCI Burnaby",
+    "project_description": "The First Nations Health Authority (FNHA) is seeking proposals from qualified General Contractors to deliver the FNHA Tenant Improvement Scope under a stipulated price construction contract based on CCDC 2 for the Tenant Improvement  - FNPCI Fraser West - Burnaby project.",
+    "ref": "2027RFP-14",
+    "status": "Open",
+    "type": "RFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797061702.863118,
+   "last_visit_at": 1797061702.863118,
+   "saved_at": 1797061702.863118,
+   "visits": 1
+  },
   "https://fraserhealth.bonfirehub.ca/opportunities/101762": {
    "close_date": "Jan 29th 2027, 3:00 PM MST",
    "details": {
@@ -1086,6 +1104,60 @@
    "saved_at": 1796882008.6804142,
    "visits": 1
   },
+  "https://pryceadvisory.bonfirehub.ca/opportunities/114856": {
+   "details": {
+    "close_date": "Jan 13th 2027, 2:00 PM MST",
+    "contact_information": "",
+    "days_left": "33",
+    "open_date": "Dec 11th 2026, 1:00 PM MST",
+    "project": "CSRD Facilities Retrofit Feasibility Study",
+    "project_description": "The Columbia Shuswap Regional District (CSRD) is requesting proposals from qualified Consultants, specializing in building assessments, to complete a detailed Facilities Retrofit Feasibility Study. The standards of this report must align with the requirements of the Federation of Canadian Municipalities Green Municipal Fund (GMF) and GHG Reduction Pathway Feasibility Study Guideline Document.Estimated budget for this project: $200,000.000 plus GST .",
+    "ref": "2027-999-0016-01",
+    "status": "Open",
+    "type": "NRFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797061702.863118,
+   "last_visit_at": 1797061702.863118,
+   "saved_at": 1797061702.863118,
+   "visits": 1
+  },
+  "https://pryceadvisory.bonfirehub.ca/opportunities/114861": {
+   "details": {
+    "close_date": "Jan 6th 2027, 2:00 PM MST",
+    "contact_information": "",
+    "days_left": "26",
+    "open_date": "Dec 11th 2026, 9:30 AM MST",
+    "project": "AMI Rollout \u2013 Program Manager",
+    "project_description": "This Request for Proposals (the \u201cRFP\u201d) is an invitation by the Corporation of the City of Nelson (the \u201cCity\u201d) to prospective proponents to submit proposals for 2026-P-08 AMI Rollout \u2013 Program Manager .\nThe City of Nelson is seeking proposals from qualified consultants to provide Program Management (PM) Services to manage three groups/programs: the comprehensive deployment of approximately 11,500 smart meters and the head-end system (HES) installation, the deployment and commissioning of Meter Data Management System (MDMS) with the HES to the Cities billing software CIS, and the coordination of related software integrations, and the internal utility operations team and there deployment and transition objectives.\nThe estimated completion of this work is by the end of March 2029 but may be sooner based on the speed of meter deployment.",
+    "ref": "2026-P-08",
+    "status": "Open",
+    "type": "NRFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797061702.863118,
+   "last_visit_at": 1797061702.863118,
+   "saved_at": 1797061702.863118,
+   "visits": 1
+  },
+  "https://pryceadvisory.bonfirehub.ca/opportunities/114880": {
+   "details": {
+    "close_date": "Jan 22nd 2027, 2:00 PM MST",
+    "contact_information": "",
+    "days_left": "42",
+    "open_date": "Dec 11th 2026, 4:00 PM MST",
+    "project": "Selous Creek Water Intake and Sluice Gate Installation",
+    "project_description": "This Request for Proposals (the \u201cRFP\u201d) is an invitation by the Corporation of the City of Nelson (the \u201cCity\u201d) to prospective proponents to submit proposals for 2026-P-09 Selous Creek Water Intake and Gate Installation.\nThe City of Nelson is seeking proposals from qualified contractors to perform water intake sediment and gate installation for Selous Creek. \nThe estimated completion of this work is by the end of February 28, 2027.",
+    "ref": "2026-P-09",
+    "status": "Open",
+    "type": "NRFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797061702.863118,
+   "last_visit_at": 1797061702.863118,
+   "saved_at": 1797061702.863118,
+   "visits": 1
+  },
   "https://saanich.bonfirehub.ca/opportunities/113526": {
    "close_date": "Dec 15th 2026, 3:00 PM MST",
    "details": {
@@ -1223,6 +1295,24 @@
    "open_date": "Nov 30th 2026, 11:00 AM MST",
    "saved_at": 1796836686.3087785,
    "visits": 3
+  },
+  "https://uvic.bonfirehub.ca/opportunities/114619": {
+   "details": {
+    "close_date": "Feb 4th 2027, 2:00 PM MST",
+    "contact_information": "",
+    "days_left": "55",
+    "open_date": "Dec 11th 2026, 2:00 PM MST",
+    "project": "Banking Services",
+    "project_description": "This Request for Proposals (the \u201cRFP\u201d) is an invitation by the University of Victoria (\u201cUVic\u201d) to prospective proponents to submit proposals for Banking Services, as further described in Section A of the RFP Particulars (Appendix B) (the \u201cDeliverables\u201d).The University wishes to establish agreements for the provision of the following commercial banking services:\n1. Core banking services\n2. Automated Teller Machines (ATM)\n3. Payment card processing / merchant services\n4. International incoming and outgoing wire paymentsServices excluded from this RFP include:\n\u2022 Corporate commercial, purchase and travel card program\n\u2022 Various investment, brokerage, and trading accounts, including money-market investment funds",
+    "ref": "RFP-520",
+    "status": "Open",
+    "type": "RFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797061702.863118,
+   "last_visit_at": 1797061702.863118,
+   "saved_at": 1797061702.863118,
+   "visits": 1
   },
   "https://victoria.bonfirehub.ca/opportunities/111508": {
    "close_date": "Mar 17th 2027, 4:00 PM MST",
