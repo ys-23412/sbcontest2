@@ -328,6 +328,42 @@
    "saved_at": 1796836686.3087785,
    "visits": 3
   },
+  "https://fnha.bonfirehub.ca/opportunities/114568": {
+   "details": {
+    "close_date": "Jan 8th 2027, 2:00 PM MST",
+    "contact_information": "Sujita Mall, FNHA.Contracts@fnha.ca",
+    "days_left": "25",
+    "open_date": "Dec 14th 2026, 4:30 PM MST",
+    "project": "Dental Practice Management Software (DPMS) Solution",
+    "project_description": "The First Nations Health Authority (FNHA) is interested in receiving information from organizations, for provision of a Dental Practice Management Software (DPMS) solution.FNHA is exploring the implementation of Dental Practice Management Software (DPMS) solution to support the transition to a secure and integrated digital patient record that aligns with BC College of Oral Health Professionals (BCCOHP) standards. The desired solution would support clinical and administrative workflows, improves access to patient information, facilitate reporting and treatment planning, reduce manual administrative effort and provide a scalable platform that can evolve with FNHA Oral Health programs over time.",
+    "ref": "2027RFI-01",
+    "status": "Open",
+    "type": "RFI"
+   },
+   "failures": 0,
+   "first_visit_at": 1797336512.5332677,
+   "last_visit_at": 1797336512.5332677,
+   "saved_at": 1797336512.5332677,
+   "visits": 1
+  },
+  "https://fnha.bonfirehub.ca/opportunities/114694": {
+   "details": {
+    "close_date": "Jan 8th 2027, 2:00 PM MST",
+    "contact_information": "",
+    "days_left": "25",
+    "open_date": "Dec 14th 2026, 10:30 AM MST",
+    "project": "Sharepoint Support Services",
+    "project_description": "The First Nations Health Authority (FNHA) is issuing this RFP to invite interested and qualified Proponents to submit a Proposal for Project Management services for SharePoint Support Services",
+    "ref": "2027RFP-23",
+    "status": "Open",
+    "type": "RFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797336512.5332677,
+   "last_visit_at": 1797336512.5332677,
+   "saved_at": 1797336512.5332677,
+   "visits": 1
+  },
   "https://fnha.bonfirehub.ca/opportunities/114858": {
    "details": {
     "close_date": "Jan 22nd 2027, 2:00 PM MST",
