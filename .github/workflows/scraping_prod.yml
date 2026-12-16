@@ -2,14 +2,13 @@ name: Scrap Sites
 on:
   workflow_dispatch:
   schedule:
-    # 8:30 AM PST (16:30 UTC)
-    # 12:30 PM PST (20:30 UTC)
-    # 6:00 PM PST (01:00 UTC next day)
-    # close enough
-    - cron: '34 15,19 * * 1-5'
-    - cron: '53 23 * * 1-5'
-    - cron: '34 19 * * 6'
-    # - cron: '53 23 * * 6'
+    # 8:33 AM, 12:33 PM, and 4:53 PM Mon-Fri + 4:33 PM Sat America/Vancouver (shifted off :00/:30 to avoid API throttling)
+    - cron: '33 8,12 * * 1-5'
+      timezone: 'America/Vancouver'
+    - cron: '53 16 * * 1-5'
+      timezone: 'America/Vancouver'
+    - cron: '33 16 * * 6'
+      timezone: 'America/Vancouver'
 
 # Prevent overlapping runs on the same branch. Runs share the committed Bonfire
 # URL db, so a running one is not cancelled: it may still have to push its update.
