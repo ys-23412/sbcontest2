@@ -3,7 +3,8 @@ name: Single Day Schedule Jobs
 on:
   workflow_dispatch: # Allows manual trigger
   schedule:
-    - cron: '54 23 * * 1-5'
+    - cron: '54 18 * * 1-5'
+      timezone: 'America/Vancouver'
 # Prevent overlapping runs on the same branch
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
