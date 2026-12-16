@@ -762,6 +762,24 @@
    "saved_at": 1796836686.3087785,
    "visits": 3
   },
+  "https://fraserhealth.bonfirehub.ca/opportunities/114927": {
+   "details": {
+    "close_date": "Jan 14th 2027, 3:00 PM MST",
+    "contact_information": "Karl Eadie, karl.eadie@bcshs.ca",
+    "days_left": "30",
+    "open_date": "Dec 15th 2026, 3:00 PM MST",
+    "project": "RMH- Clinical Infrastructure upgrades",
+    "project_description": "Fraser Health (the \u201cAuthority\u201d) has issued this Request for Proposals (\u201cRFP\u201d) for the purpose of inviting proposals from qualified consultants to undertake the services described in Appendix \u2018A\u2019 to this RFP (the \u201cServices\u201d) with respect to K159-00 RMH Clinical Infrastructure Project (the \u201cProject\u201d).Only architectural firms that have been prequalified by the Authority for Acute Care Projects >$5M are eligible to respond to this RFP. The Authority will not consider a Proposal from a firm that is not prequalified for  Acute Care Projects >$5M.Proponents proposing to use Sub-Consultants for the following disciplines should use firms that are included on the Authority\u2019s pre-qualified list of engineers (pre-qualified for any fee category):\n\u2022   mechanical;\n\u2022   electrical;\n\u2022   structural;\n\u2022   civil.The pre-qualification lists for architects and engineers may be viewed at the Fraser Health website:\nhttps://www.fraserhealth.ca/about-us/business-opportunities/Site visit information included in the posting documents.",
+    "ref": "K159-00RFP",
+    "status": "Open",
+    "type": "RFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797405993.4430707,
+   "last_visit_at": 1797405993.4430707,
+   "saved_at": 1797405993.4430707,
+   "visits": 1
+  },
   "https://icbc.bonfirehub.ca/opportunities/112062": {
    "close_date": "Jan 14th 2027, 12:00 PM MST",
    "details": {
@@ -1626,6 +1644,24 @@
    "first_visit_at": 1796975081.1360872,
    "last_visit_at": 1796975081.1360872,
    "saved_at": 1796975081.1360872,
+   "visits": 1
+  },
+  "https://victoria.bonfirehub.ca/opportunities/115006": {
+   "details": {
+    "close_date": "Jan 25th 2027, 4:00 PM MST",
+    "contact_information": "",
+    "days_left": "41",
+    "open_date": "Dec 15th 2026, 2:00 PM MST",
+    "project": "Supply and Delivery of Trailer-Mounted Sewage Bypass Pumps",
+    "project_description": "The City of Victoria (the \u201cCity\u201d) is seeking proposals from qualified supplier for the supply and delivery of two (2) trailer-mounted sewage bypass pumps, delivered FOB 417 Galbally Road, Victoria, BC. The City seeks proposals from proponents capable of providing equipment that meets or exceeds the specifications set out in this Request for Proposals (RFP) and offers the best overall value to the City.",
+    "ref": "RFP 26-126",
+    "status": "Open",
+    "type": "RFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797405993.4430707,
+   "last_visit_at": 1797405993.4430707,
+   "saved_at": 1797405993.4430707,
    "visits": 1
   },
   "https://viu.bonfirehub.ca/opportunities/112391": {
