@@ -186,6 +186,12 @@
    "saved_at": 1796836686.3087785,
    "visits": 2
   },
+  "https://centralsaanich.bonfirehub.ca/opportunities/115029": {
+   "failures": 1,
+   "first_visit_at": 1797469253.9386134,
+   "last_visit_at": 1797469253.9386134,
+   "visits": 1
+  },
   "https://cvrd.bonfirehub.ca/opportunities/101218": {
    "close_date": "Dec 31st 2026, 3:00 PM MST",
    "details": {
@@ -1662,6 +1668,42 @@
    "first_visit_at": 1797405993.4430707,
    "last_visit_at": 1797405993.4430707,
    "saved_at": 1797405993.4430707,
+   "visits": 1
+  },
+  "https://victoria.bonfirehub.ca/opportunities/115023": {
+   "details": {
+    "close_date": "Jan 7th 2027, 4:00 PM MST",
+    "contact_information": "",
+    "days_left": "22",
+    "open_date": "Dec 16th 2026, 8:00 AM MST",
+    "project": "Arboriculture Services Roster Refresh",
+    "project_description": "City of Victoria Parks Urban Forest Services maintains approximately 34,000 trees on City lands including boulevards, medians, parks, and natural areas. Maintenance can include but is not limited to preventative cyclical pruning, clearance pruning, installation of tree support systems, tree removal, wildlife enhancement of dead and live trees, tree risk assessment, and stump grinding. Emergency response tree-related tasks are also the responsibility of the City and can include branches damaged by vehicles, weather related tree and branch failures, and mitigating imminent risks identified during inspections. The City is requesting tenders for qualified, experienced contractors on an as and when needed basis to perform these functions. The City may make multiple awards on this tender to ensure enough qualified staff and equipment are available for its needs.",
+    "ref": "T 26-127",
+    "status": "Open",
+    "type": "ITT"
+   },
+   "failures": 0,
+   "first_visit_at": 1797469253.9386134,
+   "last_visit_at": 1797469253.9386134,
+   "saved_at": 1797469253.9386134,
+   "visits": 1
+  },
+  "https://victoria.bonfirehub.ca/opportunities/115027": {
+   "details": {
+    "close_date": "Jan 27th 2027, 4:00 PM MST",
+    "contact_information": "",
+    "days_left": "42",
+    "open_date": "Dec 16th 2026, 10:00 AM MST",
+    "project": "Community Care and Skills Program",
+    "project_description": "The City of Victoria is seeking proposals from community organizations to support the creation of a Community Care and Skills Program.",
+    "ref": "RFP 26-128",
+    "status": "Open",
+    "type": "RFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1797469253.9386134,
+   "last_visit_at": 1797469253.9386134,
+   "saved_at": 1797469253.9386134,
    "visits": 1
   },
   "https://viu.bonfirehub.ca/opportunities/112391": {
