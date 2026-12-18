@@ -187,10 +187,22 @@
    "visits": 2
   },
   "https://centralsaanich.bonfirehub.ca/opportunities/115029": {
-   "failures": 1,
+   "details": {
+    "close_date": "Dec 30th 2026, 4:30 PM MST",
+    "contact_information": "Greg Orton, purchasing@csaanich.ca",
+    "days_left": "13",
+    "open_date": "Dec 16th 2026, 12:30 PM MST",
+    "project": "Legislative Meeting and Support Services",
+    "project_description": "The District of Central Saanich (the \u201cDistrict\u201d), on behalf of the member municipalities of the Peninsula and Area Agricultural Commission (\u201cPAAC\u201d or the \u201cCommission\u201d), invites offers from qualified individuals or firms to provide legislative, procedural and administrative meeting support services for PAAC.",
+    "ref": "RFO 26-083",
+    "status": "Open",
+    "type": "RFQ"
+   },
+   "failures": 0,
    "first_visit_at": 1797469253.9386134,
-   "last_visit_at": 1797469253.9386134,
-   "visits": 1
+   "last_visit_at": 1797562102.5160952,
+   "saved_at": 1797562102.5160952,
+   "visits": 2
   },
   "https://cvrd.bonfirehub.ca/opportunities/101218": {
    "close_date": "Dec 31st 2026, 3:00 PM MST",
@@ -968,6 +980,96 @@
    "saved_at": 1796836686.3087785,
    "visits": 3
   },
+  "https://islandhealth.bonfirehub.ca/opportunities/115058": {
+   "details": {
+    "close_date": "Jan 11th 2027, 2:00 PM MST",
+    "contact_information": "Parmeet Kaur, Parmeet.Mahajan@bcshs.ca",
+    "days_left": "25",
+    "open_date": "Dec 17th 2026, 1:30 PM MST",
+    "project": "Janitorial Services at 1100 Island Highway, Campbell River BC",
+    "project_description": "Island Health is seeking a qualified commercial and healthcare janitorial contractor to deliver janitorial services, in compliance with Island Health Infection Prevention and Control (IPAC) and Environmental Support Services (ESS) standards.There will be a mandatory pre-tender meeting (site visit) on January 5, 2027 at 11:00 AM, at 1100 Island Highway, Campbell River BC.",
+    "ref": "2026 - 1819",
+    "status": "Open",
+    "type": "RFQ"
+   },
+   "failures": 0,
+   "first_visit_at": 1797562102.5160952,
+   "last_visit_at": 1797562102.5160952,
+   "saved_at": 1797562102.5160952,
+   "visits": 1
+  },
+  "https://islandhealth.bonfirehub.ca/opportunities/115060": {
+   "details": {
+    "close_date": "Jan 11th 2027, 2:00 PM MST",
+    "contact_information": "Parmeet Kaur, Parmeet.Mahajan@bcshs.ca",
+    "days_left": "25",
+    "open_date": "Dec 17th 2026, 1:30 PM MST",
+    "project": "Janitorial Services at 1040 Shoppers Row, Campbell River BC",
+    "project_description": "Island Health is seeking a qualified commercial and healthcare janitorial contractor to deliver janitorial services, in compliance with Island Health Infection Prevention and Control (IPAC) and Environmental Support Services (ESS) standards.There will be a mandatory pre-tender meeting (site visit) on January 5, 2027, at 1:00 PM, at 1040 Shoppers Row, Campbell River BC.",
+    "ref": "2026 - 1820",
+    "status": "Open",
+    "type": "RFQ"
+   },
+   "failures": 0,
+   "first_visit_at": 1797562102.5160952,
+   "last_visit_at": 1797562102.5160952,
+   "saved_at": 1797562102.5160952,
+   "visits": 1
+  },
+  "https://islandhealth.bonfirehub.ca/opportunities/115062": {
+   "details": {
+    "close_date": "Jan 11th 2027, 2:00 PM MST",
+    "contact_information": "Parmeet Kaur, Parmeet.Mahajan@bcshs.ca",
+    "days_left": "25",
+    "open_date": "Dec 17th 2026, 1:30 PM MST",
+    "project": "Janitorial Services at 675 Canada Avenue, Duncan BC",
+    "project_description": "Island Health is seeking a qualified commercial and healthcare janitorial contractor to deliver janitorial services, in compliance with Island Health Infection Prevention and Control (IPAC) and Environmental Support Services (ESS) standards.There will be a mandatory pre-tender meeting (site visit) on January 06, 2027 at 1:00 PM, at 675 Canada Avenue, Duncan BC.",
+    "ref": "2026 - 1821",
+    "status": "Open",
+    "type": "RFQ"
+   },
+   "failures": 0,
+   "first_visit_at": 1797562102.5160952,
+   "last_visit_at": 1797562102.5160952,
+   "saved_at": 1797562102.5160952,
+   "visits": 1
+  },
+  "https://islandhealth.bonfirehub.ca/opportunities/115068": {
+   "details": {
+    "close_date": "Jan 11th 2027, 2:00 PM MST",
+    "contact_information": "Parmeet Kaur, Parmeet.Mahajan@bcshs.ca",
+    "days_left": "25",
+    "open_date": "Dec 17th 2026, 3:00 PM MST",
+    "project": "Janitorial Services at 930, 940 & 950 Government Street, Duncan BC",
+    "project_description": "Island Health is seeking a qualified commercial and healthcare janitorial contractor to deliver janitorial services, in compliance with Island Health Infection Prevention and Control (IPAC) and Environmental Support Services (ESS) standards.There will be a mandatory pre-tender meeting (site visit) on January 06, 2027 at 2:00 PM, at 930, 940 & 950 Government Street, Duncan BC.",
+    "ref": "2026 - 1824",
+    "status": "Open",
+    "type": "RFQ"
+   },
+   "failures": 0,
+   "first_visit_at": 1797562102.5160952,
+   "last_visit_at": 1797562102.5160952,
+   "saved_at": 1797562102.5160952,
+   "visits": 1
+  },
+  "https://islandhealth.bonfirehub.ca/opportunities/115070": {
+   "details": {
+    "close_date": "Jan 11th 2027, 2:00 PM MST",
+    "contact_information": "Parmeet Kaur, Parmeet.Mahajan@bcshs.ca",
+    "days_left": "25",
+    "open_date": "Dec 17th 2026, 3:30 PM MST",
+    "project": "Janitorial Services at 1665 Grant Avenue, Nanaimo BC",
+    "project_description": "Island Health is seeking a qualified commercial and healthcare janitorial contractor to deliver janitorial services, in compliance with Island Health Infection Prevention and Control (IPAC) and Environmental Support Services (ESS) standards.There will be a mandatory pre-tender meeting (site visit) on January 6, 2027 at 11:00 AM, at 1665 Grant Avenue, Nanaimo BC.",
+    "ref": "2026 - 1825",
+    "status": "Open",
+    "type": "RFQ"
+   },
+   "failures": 0,
+   "first_visit_at": 1797562102.5160952,
+   "last_visit_at": 1797562102.5160952,
+   "saved_at": 1797562102.5160952,
+   "visits": 1
+  },
   "https://northcowichan.bonfirehub.ca/opportunities/114693": {
    "close_date": "Jan 11th 2027, 11:30 PM MST",
    "details": {
@@ -1722,6 +1824,24 @@
    "first_visit_at": 1797537350.7057068,
    "last_visit_at": 1797537350.7057068,
    "saved_at": 1797537350.7057068,
+   "visits": 1
+  },
+  "https://victoria.bonfirehub.ca/opportunities/115075": {
+   "details": {
+    "close_date": "Jan 15th 2027, 4:00 PM MST",
+    "contact_information": "",
+    "days_left": "29",
+    "open_date": "Dec 17th 2026, 4:00 PM MST",
+    "project": "Consulting Services - Building Envelope Assessment",
+    "project_description": "The City of Victoria (the \u201cCity\u201d) invites offers from qualified consultants to perform building envelope assessments of selected City buildings.",
+    "ref": "RFO 26-129",
+    "status": "Open",
+    "type": "RFQ"
+   },
+   "failures": 0,
+   "first_visit_at": 1797562102.5160952,
+   "last_visit_at": 1797562102.5160952,
+   "saved_at": 1797562102.5160952,
    "visits": 1
   },
   "https://viu.bonfirehub.ca/opportunities/112391": {
