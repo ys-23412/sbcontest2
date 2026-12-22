@@ -1416,6 +1416,24 @@
    "saved_at": 1796836686.3087785,
    "visits": 3
   },
+  "https://saanich.bonfirehub.ca/opportunities/115179": {
+   "details": {
+    "close_date": "Jan 19th 2027, 3:00 PM MST",
+    "contact_information": "Laura Pendlebury, purchase@saanich.ca",
+    "days_left": "29",
+    "open_date": "Dec 22nd 2026, 12:30 PM MST",
+    "project": "Accounts Payable Automation Software",
+    "project_description": "This Request for Supplier Qualifications is an invitation by the Corporation of the District of Saanich to prospective respondents to qualify in accordance with Evaluation of Responses (Part 2) for eligibility to provide Accounts Payable (AP) Automation Software as further described in Section A of the RFSQ Particulars.\nThe District is seeking AP Automation Software to increase efficiency throughout the accounts payable process. The Solution will interface with the District\u2019s legacy ERP system, JD Edwards (JDE), and allow for the consumption of invoice information into the system through a form of Optical Character Recognition (OCR).",
+    "ref": "RFSQ 26-257",
+    "status": "Open",
+    "type": "RFSQ"
+   },
+   "failures": 0,
+   "first_visit_at": 1797973222.049438,
+   "last_visit_at": 1797973222.049438,
+   "saved_at": 1797973222.049438,
+   "visits": 1
+  },
   "https://uvic.bonfirehub.ca/opportunities/112025": {
    "details": {
     "close_date": "Dec 21st 2026, 3:00 PM MST",
