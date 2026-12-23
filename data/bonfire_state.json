@@ -952,6 +952,24 @@
    "saved_at": 1796975081.1360872,
    "visits": 1
   },
+  "https://icbc.bonfirehub.ca/opportunities/115130": {
+   "details": {
+    "close_date": "Jan 18th 2027, 12:00 PM MST",
+    "contact_information": "",
+    "days_left": "26",
+    "open_date": "Dec 23rd 2026, 12:00 PM MST",
+    "project": "Managed Detection and Response (MDR) Services",
+    "project_description": "ICBC plans to procure Managed Detection and Response (MDR) services to address growing cybersecurity risks in the AI era. These services will support ICBC\u2019s cybersecurity operations, including threat hunting, threat intelligence, and coordinated containment and remediation.The procurement process consists of two stages:Stage 1 \u2013 ITPQ: ICBC will verify Proponents\u2019 identity and eligibility through this ITPQ 9337.Stage 2 \u2013 NRFP: Qualified Proponents from Stage 1 will be invited to participate in a subsequent Negotiated Request for Proposals (NRFP) for MDR services. Information needed to prepare NRFP proposals will be provided only to Qualified Proponents at Stage 2.",
+    "ref": "ITPQ 9337",
+    "status": "Open",
+    "type": "ITPQ"
+   },
+   "failures": 0,
+   "first_visit_at": 1798059208.3833907,
+   "last_visit_at": 1798059208.3833907,
+   "saved_at": 1798059208.3833907,
+   "visits": 1
+  },
   "https://islandhealth.bonfirehub.ca/opportunities/113889": {
    "failures": 1,
    "first_visit_at": 1796701605.8454583,
@@ -1468,6 +1486,24 @@
    "first_visit_at": 1796882008.6804142,
    "last_visit_at": 1796882008.6804142,
    "saved_at": 1796882008.6804142,
+   "visits": 1
+  },
+  "https://uvic.bonfirehub.ca/opportunities/113029": {
+   "details": {
+    "close_date": "Jan 27th 2027, 2:00 PM MST",
+    "contact_information": "",
+    "days_left": "36",
+    "open_date": "Dec 23rd 2026, 11:00 AM MST",
+    "project": "RFP 497 - ROV and Vessel Services",
+    "project_description": "Remotely Operated Vehicle (ROV) and Vessel Services for Ocean Networks Canada (ONC) Observatory Maintenance work",
+    "ref": "RFP-497",
+    "status": "Open",
+    "type": "RFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1798059208.3833907,
+   "last_visit_at": 1798059208.3833907,
+   "saved_at": 1798059208.3833907,
    "visits": 1
   },
   "https://uvic.bonfirehub.ca/opportunities/113764": {
