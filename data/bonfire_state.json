@@ -1434,6 +1434,24 @@
    "saved_at": 1797973222.049438,
    "visits": 1
   },
+  "https://uvic.bonfirehub.ca/opportunities/110768": {
+   "details": {
+    "close_date": "Jan 19th 2027, 3:00 PM MST",
+    "contact_information": "",
+    "days_left": "28",
+    "open_date": "Dec 22nd 2026, 2:30 PM MST",
+    "project": "RFT 464 - UVic Residence Services (RESS) CCTV Install for 7 Residences, Project No. 26-07226",
+    "project_description": "Renovation Project",
+    "ref": "RFT-464",
+    "status": "Open",
+    "type": "RFT"
+   },
+   "failures": 0,
+   "first_visit_at": 1797997307.037926,
+   "last_visit_at": 1797997307.037926,
+   "saved_at": 1797997307.037926,
+   "visits": 1
+  },
   "https://uvic.bonfirehub.ca/opportunities/112025": {
    "details": {
     "close_date": "Dec 21st 2026, 3:00 PM MST",
