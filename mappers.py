@@ -381,16 +381,19 @@ def process_and_send_bid_tenders(params: dict):
     if not tender_records:
         print("No tender records to process.")
         send_discord_message(f"No tender records to process for {region_name}.", discord_webhook_url)
-        return
+        return {"input": 0, "window_matched": 0, "mapped": 0, "uploaded": 0, "failed": 0}
 
+    input_count = len(tender_records)
     final_mapped_data = []
     print(f"⚙️ Starting processing for {len(tender_records)} tender records...")
 
     # --- filter tenders by date ---
     tender_records = _filter_bid_tenders_by_last_run(tender_records)
+    window_count = len(tender_records)
     print("records", tender_records)
     # --- Step 1 & 2: Map each record, then classify and insert ys_project_type ---
 
+    issue_results = {}
     try:
         issue_results = get_latest_issue()
     except Exception as e:
@@ -414,7 +417,7 @@ def process_and_send_bid_tenders(params: dict):
 
     if not final_mapped_data:
         print("No data was successfully mapped. Exiting.")
-        return
+        return {"input": input_count, "window_matched": window_count, "mapped": 0, "uploaded": 0, "failed": 0}
 
     print(f"✅ Successfully mapped and classified {len(final_mapped_data)} records.")
 
@@ -463,15 +466,28 @@ def process_and_send_bid_tenders(params: dict):
         insert_resp = requests.post(insert_url, json=filled_entries)
         insert_resp.raise_for_status()
         
+        resp_data = insert_resp.json()
         print("🎉 API submission successful!")
-        print(insert_resp.json())
+        print(resp_data)
         send_discord_message(f"API submission successful! for {region_name}", discord_webhook_url)
+        uploaded = len(resp_data.get("inserted_entries", [])) if isinstance(resp_data, dict) else len(final_mapped_data)
+        failed = len(resp_data.get("failed_entries", [])) if isinstance(resp_data, dict) else 0
+        if isinstance(resp_data, dict) and resp_data.get("status") == "api_error" and uploaded == 0:
+            failed = len(final_mapped_data)
+        return {
+            "input": input_count,
+            "window_matched": window_count,
+            "mapped": len(final_mapped_data),
+            "uploaded": uploaded,
+            "failed": failed,
+        }
 
     except requests.HTTPError as http_err:
         print(f"❌ HTTP error occurred: {http_err}")
-        print(f"Response Text: {http_err.response.text}")
+        if hasattr(http_err, "response") and http_err.response is not None:
+            print(f"Response Text: {http_err.response.text}")
         print("filled_entries", filled_entries)
-        raise e
+        raise http_err
     except Exception as e:
         print(f"❌ An unexpected error occurred: {e}")
         raise e
@@ -491,8 +507,9 @@ def process_and_send_tenders(params: dict):
     if not tender_records:
         print("No tender records to process.")
         send_discord_message("No tender records to process for crd.", discord_webhook_url)
-        return
+        return {"input": 0, "window_matched": 0, "mapped": 0, "uploaded": 0, "failed": 0}
 
+    input_count = len(tender_records)
     api_url = os.getenv('YS_APIURL', 'http://localhost')
     user_id = os.getenv('YS_USERID', '2025060339')
     agent_id = os.getenv('YS_AGENTID', 'AutoHarvest')
@@ -504,6 +521,7 @@ def process_and_send_tenders(params: dict):
 
     # --- filter tenders by date ---
     tender_records = _filter_bid_tenders_by_last_run(tender_records)
+    window_count = len(tender_records)
     print("records", tender_records)
     # --- Step 1 & 2: Map each record, then classify and insert ys_project_type ---
     for record in tender_records:
@@ -525,7 +543,7 @@ def process_and_send_tenders(params: dict):
 
     if not final_mapped_data:
         print("No data was successfully mapped. Exiting.")
-        return
+        return {"input": input_count, "window_matched": window_count, "mapped": 0, "uploaded": 0, "failed": 0}
 
     print(f"✅ Successfully mapped and classified {len(final_mapped_data)} records.")
 
@@ -588,8 +606,24 @@ def process_and_send_tenders(params: dict):
         insert_resp = requests.post(insert_url, json=filled_entries)
         insert_resp.raise_for_status()
         
+        resp_data = {}
+        try:
+            resp_data = insert_resp.json()
+        except ValueError:
+            resp_data = {}
         print("🎉 API submission successful!")
         send_discord_message(f"API submission successful for {region_name}", discord_webhook_url)
+        uploaded = len(resp_data.get("inserted_entries", [])) if isinstance(resp_data, dict) and "inserted_entries" in resp_data else len(final_mapped_data)
+        failed = len(resp_data.get("failed_entries", [])) if isinstance(resp_data, dict) else 0
+        if isinstance(resp_data, dict) and resp_data.get("status") == "api_error" and uploaded == 0:
+            failed = len(final_mapped_data)
+        return {
+            "input": input_count,
+            "window_matched": window_count,
+            "mapped": len(final_mapped_data),
+            "uploaded": uploaded,
+            "failed": failed,
+        }
     
     except requests.HTTPError as http_err:
         print(f"❌ HTTP error occurred: {http_err}")

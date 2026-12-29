@@ -136,3 +136,7 @@ jobs:
       with:
         name: xvfb-session-video
         path: video_recordings/session.mp4 # Path where your video is saved
+
+    - name: Job summary
+      if: always()
+      run: python -m lib.step_summary finalize --job "Dev Bids & Tenders Alt 2" --status "${{ job.status }}"

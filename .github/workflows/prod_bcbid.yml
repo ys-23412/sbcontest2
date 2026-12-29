@@ -89,6 +89,10 @@ jobs:
             screenshots/
           retention-days: 1
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "BC Bid Scraper" --status "${{ job.status }}"
+
 # we need multiple jobs to account for bot throttling
 # mac osx jobs failing
 # jobs:
@@ -176,3 +180,7 @@ jobs:
         with:
           name: upload_data
           path: data/
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "BC Bid Processor" --status "${{ job.status }}"

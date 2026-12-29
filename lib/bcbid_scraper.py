@@ -23,6 +23,7 @@ from lib.bcbid_resilience import (
     env_int,
     is_proxy_failure,
 )
+from lib.step_summary import append_summary_section, format_markdown_table, status_badge
 from datetime import datetime, timedelta
 
 
@@ -416,401 +417,549 @@ async def scrape_attempt(attempt: ProxyAttempt):
                 "input_id": "body_x_selBpmIdOrgaLevelOrgaNode_search", 
                 "values": chunk
             })
-        # if directory exists
-        if not os.path.exists(FILE_DIR):
-            # remove directory
-            os.mkdir(FILE_DIR)
-        global_all_table_htmls = []
-        global_all_dfs = []
-        print(f"Navigating to {url} to state...")
-        await tab.go_to(url)
-        for scan_index, scan in enumerate(scans):
-            print(f"\n========== Starting {scan['name']} ==========")
 
-            await asyncio.sleep(random.uniform(2.0, 4.0))
+        scan_stats = [
+            {
+                "name": s["name"],
+                "targets": len(s["values"]),
+                "confirmed": 0,
+                "validation": "—",
+                "pages": 0,
+                "rows": 0,
+                "status": "⏭️ Not reached",
+                "notes": "",
+            }
+            for s in scans
+        ]
+        report = {
+            "attempt": attempt.describe(),
+            "min_date": min_date,
+            "max_date": max_date,
+            "org_count": len(target_organizations),
+            "org_batches": len(org_chunks),
+            "scans": scan_stats,
+            "total_rows": 0,
+            "unique_rows": 0,
+            "detail_total": 0,
+            "detail_visited": 0,
+            "contacts_found": 0,
+            "detail_errors": 0,
+            "blocked_on_detail": False,
+        }
 
-            # Wait for page to load via header
-            selector = "//h1[contains(@class, 'maintitle') and contains(text(), 'Opportunities')]"
-            success = await perform_human_loop(tab, selector)
-
-            if not success:
-                # Raises BrowserCheckBlocked (stops the run) if BC Bid's check page refuses us
-                success = await stop_if_browser_check(tab, selector, scan['name'])
-
-            if not success:
-                print("Target not found after actions. Forcing navigation/wait...")
-                recovered = False
-                try:
-                    await tab.go_to(url)
-                    await tab.query(selector, timeout=15)
-                    await tab.take_screenshot(f'{FILE_DIR}/{scan["name"]}_recovery_success.png')
-                    recovered = True
-                except Exception as e:
-                    print(f"Final recovery failed: {e}")
-                    if is_proxy_failure(e) and not global_all_dfs:
-                        # Nothing collected and the connection is gone: let the
-                        # runner retry on another proxy instead of "succeeding" empty.
-                        raise
-                    await tab.take_screenshot(f'{FILE_DIR}/{scan["name"]}_final_timeout.png')
-                if not recovered:
-                    # The reload may have landed on the check page
-                    await stop_if_browser_check(tab, selector, scan['name'])
-
-            # 1. Set specific scan entity filters (Region or Organizations)
-            try:
-                print(f"Setting text filters for {scan['name']}...")
-                control_id = scan['input_id'].replace('_search', '')
-                filter_search = await tab.find(scan['input_id'], timeout=15)
-
-                for value_tag in scan['values']:
-                    # 1 attempt + 2 retry (2 attempts total)
-                    for typing_try in range(3):
-                        print(f"Typing: {value_tag}" + (" (retry)" if typing_try > 0 else ""))
-                        
-                        # Plain click and typing on purpose: the humanized versions
-                        # broke the filter entry. Keep humanize off here.
-                        await filter_search.click()
-                        await filter_search.type_text(value_tag, humanize=False)
-                        # api loading times, should be bigger
-                        await asyncio.sleep(random.uniform(1, 1.3))
-                        await tab.keyboard.press(Key.ENTER)
-                        await asyncio.sleep(random.uniform(0.5, 0.7))
-
-                        # Check if value_tag text now exists inside the dropdown values container
-                        check_script = f"""
-                            (() => {{
-                                const wrapper = document.querySelector('div[data-selector="{control_id}"] .values-container');
-                                return wrapper ? wrapper.innerText.toLowerCase().includes({json.dumps(value_tag.lower())}) : false;
-                            }})()
-                        """
-                        res = await tab.execute_script(check_script, return_by_value=True, await_promise=True)
-                        is_inserted = res.get('result', {}).get('result', {}).get('value', False)
-
-                        if is_inserted:
-                            print(f"✓ Confirmed: {value_tag}")
-                            break
-                        
-                        # If failed on first attempt, clear search box to prepare for the retry
-                        if typing_try == 0:
-                            print(f"⚠️ Value not found in tags, clearing and retrying: {value_tag}")
-                            await tab.execute_script(f"""
-                                (() => {{
-                                    const input = document.getElementById('{scan["input_id"]}');
-                                    if (input) {{
-                                        input.value = '';
-                                        input.dispatchEvent(new Event('input', {{ bubbles: true }}));
-                                    }}
-                                }})()
-                            """)
-                            await asyncio.sleep(0.5)
-
-                await tab.keyboard.press(Key.ESCAPE)
-            except Exception as e:
-                print(f"Error during {scan['name']} filtering: {e}")
-                break
-
-            # 2. Set Dates filters (applied on top of current scan limits)
-            try:
-                print("Setting date filters...")
-                await tab.execute_script(f"""
-                    (() => {{
-                        const minInput = document.getElementById('body_x_txtRfpBeginDate');
-                        if (minInput) {{
-                            minInput.value = '{min_date}';
-                            minInput.dispatchEvent(new Event('change', {{ bubbles: true }}));
-                        }}
-
-                        const datePickerDiv = document.getElementById('ui-datepicker-div');
-                        if (datePickerDiv) {{
-                            datePickerDiv.style.display = 'none';
-                        }}
-                    }})()
-                """)
-
-                await asyncio.sleep(5)
-
-                try:
-                    search_button = await tab.find(id='body_x_prxFilterBar_x_cmdSearchBtn')
-                    await search_button.click()
-                except Exception as e:
-                    print(f"Error clicking search button: {e}")
-                
-                print(f"Set Issue Date filters: Min = {min_date}, Max = {max_date}")
-            except Exception as e:
-                print(f"Error during date filtering: {e}")
-            # ==========================================
-            # FILTER VALIDATION CHECK
-            # ==========================================
-            print(f"Validating if {scan['name']} filters were successfully applied...")
-            
-            # Give the AJAX/DOM a moment to render the filter summary tags
-            await asyncio.sleep(3) 
-
-            # The summary data-id matches the input_id but without '_search'
-            # e.g., 'body_x_selBpmIdOrgaLevelOrgaNode_search' -> 'body_x_selBpmIdOrgaLevelOrgaNode'
-            summary_data_id = scan['input_id'].replace('_search', '')
-
-            validation_script = f"""
-                (() => {{
-                    const summaryUl = document.querySelector('ul.tag-summary[data-id="{summary_data_id}"]');
-                    if (!summaryUl) return false;
-                    
-                    // If it has the 'hidden' class, it means no filters were applied for this category
-                    if (summaryUl.classList.contains('hidden')) return false;
-                    
-                    // Ensure there is at least one active tag value rendered
-                    return summaryUl.querySelectorAll('li.tag-value').length > 0;
-                }})()
-            """
-            
-            validation_result = await tab.execute_script(validation_script, return_by_value=True, await_promise=True)
-            
-            try:
-                filters_applied = validation_result.get('result', {}).get('result', {}).get('value')
-            except Exception as e:
-                print(f"Error parsing validation script result: {e}")
-                filters_applied = False
-
-            if not filters_applied:
-                print(f"⚠️ ERROR: Validation failed for {scan['name']}. The filter labels did not appear.")
-                # Take an error screenshot for debugging later
-                await tab.take_screenshot(f'{FILE_DIR}/{scan["name"].replace(" ", "_")}_validation_error.png', quality=90)
-                
-                # You can choose to skip to the next scan here, or continue anyway. 
-                # If you want to skip:
-                # break 
-                # If you want to just log it and continue as requested:
-                print("Continuing despite missing filter tags...")
-                from lib.discord import send_discord_message
-                discord_webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
-                send_discord_message(f"BC Bid Scraper Failed to start the scan for {scan['name']} @grandfleet:", discord_webhook_url)
-                break
-            else:
-                print(f"[SUCCESS] Validation passed: {scan['name']} tags are visible in the summary.")
-            # ==========================================
-            # 3. Scrape current Tabular Data
-            try:
-                print(f"Starting tabular data extraction for {scan['name']}...")
-                page = 1
-                max_pages = 10
-                
-                while page <= max_pages:
-                    print(f"[{scan['name']}] Extracting data from page {page}...")
-                    
-                    try:
-                        # Wait for AJAX table to fully load
-                        await asyncio.sleep(8)
-                        page_source = await tab.page_source()
-                        
-                        # Save the page source to an html page
-                        with open(f'{FILE_DIR}/{scan["name"].replace(" ", "_")}_page_{page}.html', 'w', encoding='utf-8') as f:
-                            f.write(page_source)
-                            
-                        dfs = pd.read_html(
-                                StringIO(page_source), 
-                                attrs={'id': 'body_x_grid_grd'}
-                            )
-                        df = dfs[0]
-
-                        # Extract URLs
-                        tree = lxml.html.fromstring(page_source)
-                        rows = tree.xpath("//table[@id='body_x_grid_grd']//tr[td]")
-                        
-                        urls = []
-                        for row in rows:
-                            hrefs = row.xpath("./td[2]//a/@href")
-                            if hrefs:
-                                urls.append(f"https://bcbid.gov.bc.ca{hrefs[0]}")
-                            else:
-                                urls.append("")
-                        
-                        df['Opportunity Url'] = pd.Series(urls)
-                        table_html = df.to_html(index=False)
-            
-                        global_all_table_htmls.append(table_html)
-                        global_all_dfs.append(df)
-                            
-                        # Check pagination
-                        scriptReturnResult = await tab.execute_script("""
-                            (() => {
-                                const nextBtn = document.getElementById("body_x_grid_gridPagerBtnNextPage");
-                                if (!nextBtn) return true;
-                                const isClassDisabled = nextBtn.className.toLowerCase().includes('disabled');
-                                return isClassDisabled || nextBtn.disabled;
-                            })()
-                        """, return_by_value=True, await_promise=True)
-                        print(f"Next button status: {scriptReturnResult}")
-
-                        try:
-                            is_disabled = scriptReturnResult.get('result', {}).get('result', {}).get('value')
-                        except Exception as e:
-                            print(f"Error checking if next button is disabled: {e}")
-                            is_disabled = True
-                        
-                        if is_disabled:
-                            print(f"Reached the last page for {scan['name']}.")
-                            break
-                            
-                        print(f"Clicking 'Next' button to navigate to page {page + 1}...")
-                        await tab.execute_script('document.getElementById("body_x_grid_gridPagerBtnNextPage").click()')
-                        
-                        page += 1
-                        
-                    except Exception as e:
-                        print(f"Error encountered during pagination on page {page}: {e}")
-                        break
-
-                await tab.take_screenshot(f'{FILE_DIR}/{scan["name"].replace(" ", "_")}_last_page.png', quality=90, beyond_viewport=True)
-            except Exception as e:
-                print(f"Error during tabular data extraction for {scan['name']}: {e}")
-            # make FILE_DIR if it doesnt exist
-            if not os.path.exists(FILE_DIR):
-                os.mkdir(FILE_DIR)
-            # Optional network events bundle save per scan
-            await tab.save_bundle(f"{FILE_DIR}/bcbid_{scan['name'].replace(' ', '_')}.zip")
-
-            # click the reset button to start the next scan
-            # body_x_prxFilterBar_x_cmdRazBtn
-            
-            print(f"Clicking 'Reset' button...")
-
-            if scan_index < len(scans) - 1:
-                try:
-                    await tab.execute_script('document.getElementById("body_x_prxFilterBar_x_cmdRazBtn").click()')
-                    # let reset happen
-                    await asyncio.sleep(10)
-                except Exception as e:
-                    print(f"Error clicking 'Reset' button: {e}")
-            print(f"Scan {scan['name']} complete.")
-            # save csv as temp with scan name combine global dfs
-            if global_all_dfs:
-                df_temp = pd.concat(global_all_dfs, ignore_index=True)
-                df_temp.to_csv(f"{FILE_DIR}/{scan['name'].replace(' ', '_')}.csv", index=False)
-
-        # --- END OF SCANS: Combine, Deduplicate and Save Phase ---
-        print(f"\n========== Scans complete. Processing output... ==========")
-        
         try:
-            with open(f"{FILE_DIR}/bcbid.html", "w", encoding="utf-8") as f:
-                f.write("<html><head><meta charset='utf-8'></head><body>\n")
-                for idx, html_content in enumerate(global_all_table_htmls):
-                    f.write(f"<h2>Table Page Extraction {idx + 1}</h2>\n")
-                    f.write(html_content)
-                    f.write("\n<hr>\n")
-                f.write("</body></html>\n")
-            print(f"Successfully compiled all tables to 'bcbid.html'")
-        except Exception as e:
-            print(f"Failed to write combined HTML file: {e}")
+            # if directory exists
+            if not os.path.exists(FILE_DIR):
+                # remove directory
+                os.mkdir(FILE_DIR)
+            global_all_table_htmls = []
+            global_all_dfs = []
+            print(f"Navigating to {url} to state...")
+            await tab.go_to(url)
+            for scan_index, scan in enumerate(scans):
+                current_stat = scan_stats[scan_index]
+                current_stat["status"] = "🔄 Running"
+                print(f"\n========== Starting {scan['name']} ==========")
 
-        if global_all_dfs:
-            try:
-                # Concatenate all DataFrames
-                final_df = pd.concat(global_all_dfs, ignore_index=True)
-                # final_df.dropna(how='all', inplace=True) 
-                
-                original_count = len(final_df)
-                # Drop duplicate URLs gathered from combining scans
-                final_df.drop_duplicates(subset=['Opportunity Url'], inplace=True, keep='first')
-                
-                print(f"Total rows extracted: {original_count}. Distinct unique rows after merge: {len(final_df)}")
-                
-                # Save DataFrames
-                final_df.to_csv(f"{FILE_DIR}/bid_recent_raw.csv", index=False, encoding='utf-8')
-                final_df.to_csv(f"{FILE_DIR}/bid_recent.csv", index=False, encoding='utf-8')
-                print("Successfully combined and saved merged data to CSVs.")
-            except Exception as e:
-                print(f"Failed to concatenate or save CSV: {e}")
-        else:
-            print("No DataFrames were created across any scans. Skipping CSV generation.")
+                await asyncio.sleep(random.uniform(2.0, 4.0))
 
+                # Wait for page to load via header
+                selector = "//h1[contains(@class, 'maintitle') and contains(text(), 'Opportunities')]"
+                success = await perform_human_loop(tab, selector)
 
-        # --- Deep Dive Link Extraction Phase ---
-        csv_path = f"{FILE_DIR}/bid_recent.csv"
-        
-        if os.path.exists(csv_path):
-            print(f"Found {csv_path}. Processing individual distinct opportunity URLs...")
-            df = pd.read_csv(csv_path)
-            CITY_MAPPING = load_city_mapping('data/city.csv')
-            
-            for col in ['Name', 'Email', 'Phone', 'City']:
-                if col not in df.columns:
-                    df[col] = ""
+                if not success:
+                    # Raises BrowserCheckBlocked (stops the run) if BC Bid's check page refuses us
+                    try:
+                        success = await stop_if_browser_check(tab, selector, scan['name'])
+                    except BrowserCheckBlocked:
+                        current_stat["status"] = "🚫 Browser check blocked"
+                        raise
 
-            blocked_error = None
-            for index, row in df.iterrows():
+                if not success:
+                    print("Target not found after actions. Forcing navigation/wait...")
+                    recovered = False
+                    try:
+                        await tab.go_to(url)
+                        await tab.query(selector, timeout=15)
+                        await tab.take_screenshot(f'{FILE_DIR}/{scan["name"]}_recovery_success.png')
+                        recovered = True
+                    except Exception as e:
+                        print(f"Final recovery failed: {e}")
+                        if is_proxy_failure(e) and not global_all_dfs:
+                            # Nothing collected and the connection is gone: let the
+                            # runner retry on another proxy instead of "succeeding" empty.
+                            current_stat["status"] = "❌ Connection failed"
+                            current_stat["notes"] = str(e)[:120]
+                            raise
+                        await tab.take_screenshot(f'{FILE_DIR}/{scan["name"]}_final_timeout.png')
+                    if not recovered:
+                        # The reload may have landed on the check page
+                        try:
+                            await stop_if_browser_check(tab, selector, scan['name'])
+                        except BrowserCheckBlocked:
+                            current_stat["status"] = "🚫 Browser check blocked"
+                            raise
+
+                # 1. Set specific scan entity filters (Region or Organizations)
                 try:
-                    url = row.get('Opportunity Url')
-                    if pd.isna(url) or not url:
-                        continue
+                    print(f"Setting text filters for {scan['name']}...")
+                    control_id = scan['input_id'].replace('_search', '')
+                    filter_search = await tab.find(scan['input_id'], timeout=15)
 
-                    print(f"Navigating to {url}")
-                    await tab.go_to(url)
-                    
-                    await asyncio.sleep(random.uniform(1.5, 3.0))
+                    for value_tag in scan['values']:
+                        # 1 attempt + 2 retry (2 attempts total)
+                        for typing_try in range(3):
+                            print(f"Typing: {value_tag}" + (" (retry)" if typing_try > 0 else ""))
+                            
+                            # Plain click and typing on purpose: the humanized versions
+                            # broke the filter entry. Keep humanize off here.
+                            await filter_search.click()
+                            await filter_search.type_text(value_tag, humanize=False)
+                            # api loading times, should be bigger
+                            await asyncio.sleep(random.uniform(1, 1.3))
+                            await tab.keyboard.press(Key.ENTER)
+                            await asyncio.sleep(random.uniform(0.5, 0.7))
 
-                    selector = "//h2[contains(text(), 'RFx General Information')]"
-                    success = await perform_human_loop(tab, selector, max_attempts=1)
+                            # Check if value_tag text now exists inside the dropdown values container
+                            check_script = f"""
+                                (() => {{
+                                    const wrapper = document.querySelector('div[data-selector="{control_id}"] .values-container');
+                                    return wrapper ? wrapper.innerText.toLowerCase().includes({json.dumps(value_tag.lower())}) : false;
+                                }})()
+                            """
+                            res = await tab.execute_script(check_script, return_by_value=True, await_promise=True)
+                            is_inserted = res.get('result', {}).get('result', {}).get('value', False)
 
-                    if not success:
-                        success = await stop_if_browser_check(tab, selector, f"detail page {url}")
+                            if is_inserted:
+                                print(f"✓ Confirmed: {value_tag}")
+                                current_stat["confirmed"] += 1
+                                break
+                            
+                            # If failed on first attempt, clear search box to prepare for the retry
+                            if typing_try == 0:
+                                print(f"⚠️ Value not found in tags, clearing and retrying: {value_tag}")
+                                await tab.execute_script(f"""
+                                    (() => {{
+                                        const input = document.getElementById('{scan["input_id"]}');
+                                        if (input) {{
+                                            input.value = '';
+                                            input.dispatchEvent(new Event('input', {{ bubbles: true }}));
+                                        }}
+                                    }})()
+                                """)
+                                await asyncio.sleep(0.5)
 
-                    if not success:
-                        print(f"Warning: Could not definitively find general info tab on {url}")
-
-                    page_source = await tab.page_source()
-                    clean_text = re.sub(r'<[^>]+>', ' ', page_source)
-                    clean_text = re.sub(r'\s+', ' ', clean_text)
-
-                    email_match = re.search(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', clean_text)
-                    email = email_match.group(0) if email_match else ""
-
-                    name = ""
-                    phone = ""
-                    
-                    if email:
-                        email_idx = clean_text.find(email)
-                        start_idx = max(0, email_idx - 200)
-                        end_idx = min(len(clean_text), email_idx + 200)
-                        window = clean_text[start_idx:end_idx]
-
-                        attention_match = re.search(r'Attention:\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)', window)
-                        if attention_match:
-                            name = attention_match.group(1).strip()
-                        else:
-                            pre_email_window = clean_text[max(0, email_idx - 80):email_idx]
-                            name_match = re.search(r'\b([A-Z][a-z]+\s+[A-Z][a-z]+)\b', pre_email_window)
-                            if name_match:
-                                name = name_match.group(1).strip()
-
-                        phone_match = re.search(r'\(?\b\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b', window)
-                        if phone_match:
-                            phone = phone_match.group(0).strip()
-
-                    row_dict = row.to_dict()
-                    city = find_bcbid_city_match(row_dict, CITY_MAPPING)
-
-                    if city.lower() == DEFAULT_CITY:
-                        no_tags_clean_text = clean_technical_noise(clean_text)
-                        deep_scan_city = scan_text_for_cities(no_tags_clean_text, CITY_MAPPING)
-                        city = deep_scan_city
-
-                    df.at[index, 'Email'] = email
-                    df.at[index, 'Name'] = name
-                    df.at[index, 'Phone'] = phone
-                    df.at[index, 'City'] = city
-
-                except BrowserCheckBlocked as blocked:
-                    # Stop visiting further pages; keep what was collected, then fail the run
-                    blocked_error = blocked
-                    break
+                    await tab.keyboard.press(Key.ESCAPE)
                 except Exception as e:
-                    print(f"Error processing {url}: {e}")
+                    print(f"Error during {scan['name']} filtering: {e}")
+                    current_stat["status"] = "❌ Filter error"
+                    current_stat["notes"] = str(e)[:120]
+                    break
 
-            df.to_csv(csv_path, index=False, encoding='utf-8')
-            if blocked_error:
-                print(f"Saved partial contact details to {csv_path} before stopping.")
-                raise blocked_error
-            print(f"Successfully processed URLs and updated {csv_path} with Contact fields.")
+                # 2. Set Dates filters (applied on top of current scan limits)
+                try:
+                    print("Setting date filters...")
+                    await tab.execute_script(f"""
+                        (() => {{
+                            const minInput = document.getElementById('body_x_txtRfpBeginDate');
+                            if (minInput) {{
+                                minInput.value = '{min_date}';
+                                minInput.dispatchEvent(new Event('change', {{ bubbles: true }}));
+                            }}
+
+                            const datePickerDiv = document.getElementById('ui-datepicker-div');
+                            if (datePickerDiv) {{
+                                datePickerDiv.style.display = 'none';
+                            }}
+                        }})()
+                    """)
+
+                    await asyncio.sleep(5)
+
+                    try:
+                        search_button = await tab.find(id='body_x_prxFilterBar_x_cmdSearchBtn')
+                        await search_button.click()
+                    except Exception as e:
+                        print(f"Error clicking search button: {e}")
+                    
+                    print(f"Set Issue Date filters: Min = {min_date}, Max = {max_date}")
+                except Exception as e:
+                    print(f"Error during date filtering: {e}")
+                # ==========================================
+                # FILTER VALIDATION CHECK
+                # ==========================================
+                print(f"Validating if {scan['name']} filters were successfully applied...")
+                
+                # Give the AJAX/DOM a moment to render the filter summary tags
+                await asyncio.sleep(3) 
+
+                # The summary data-id matches the input_id but without '_search'
+                # e.g., 'body_x_selBpmIdOrgaLevelOrgaNode_search' -> 'body_x_selBpmIdOrgaLevelOrgaNode'
+                summary_data_id = scan['input_id'].replace('_search', '')
+
+                validation_script = f"""
+                    (() => {{
+                        const summaryUl = document.querySelector('ul.tag-summary[data-id="{summary_data_id}"]');
+                        if (!summaryUl) return false;
+                        
+                        // If it has the 'hidden' class, it means no filters were applied for this category
+                        if (summaryUl.classList.contains('hidden')) return false;
+                        
+                        // Ensure there is at least one active tag value rendered
+                        return summaryUl.querySelectorAll('li.tag-value').length > 0;
+                    }})()
+                """
+                
+                validation_result = await tab.execute_script(validation_script, return_by_value=True, await_promise=True)
+                
+                try:
+                    filters_applied = validation_result.get('result', {}).get('result', {}).get('value')
+                except Exception as e:
+                    print(f"Error parsing validation script result: {e}")
+                    filters_applied = False
+
+                if not filters_applied:
+                    current_stat["validation"] = "❌ Failed"
+                    current_stat["status"] = "⚠️ Validation failed"
+                    current_stat["notes"] = "Filter tags did not appear"
+                    print(f"⚠️ ERROR: Validation failed for {scan['name']}. The filter labels did not appear.")
+                    # Take an error screenshot for debugging later
+                    await tab.take_screenshot(f'{FILE_DIR}/{scan["name"].replace(" ", "_")}_validation_error.png', quality=90)
+                    
+                    # You can choose to skip to the next scan here, or continue anyway. 
+                    # If you want to skip:
+                    # break 
+                    # If you want to just log it and continue as requested:
+                    print("Continuing despite missing filter tags...")
+                    from lib.discord import send_discord_message
+                    discord_webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
+                    send_discord_message(f"BC Bid Scraper Failed to start the scan for {scan['name']} @grandfleet:", discord_webhook_url)
+                    break
+                else:
+                    current_stat["validation"] = "✅ Passed"
+                    print(f"[SUCCESS] Validation passed: {scan['name']} tags are visible in the summary.")
+                # ==========================================
+                # 3. Scrape current Tabular Data
+                scan_rows = 0
+                scan_pages = 0
+                pagination_note = ""
+                try:
+                    print(f"Starting tabular data extraction for {scan['name']}...")
+                    page = 1
+                    max_pages = 10
+                    
+                    while page <= max_pages:
+                        print(f"[{scan['name']}] Extracting data from page {page}...")
+                        
+                        try:
+                            # Wait for AJAX table to fully load
+                            await asyncio.sleep(8)
+                            page_source = await tab.page_source()
+                            
+                            # Save the page source to an html page
+                            with open(f'{FILE_DIR}/{scan["name"].replace(" ", "_")}_page_{page}.html', 'w', encoding='utf-8') as f:
+                                f.write(page_source)
+                                
+                            dfs = pd.read_html(
+                                    StringIO(page_source), 
+                                    attrs={'id': 'body_x_grid_grd'}
+                                )
+                            df = dfs[0]
+
+                            # Extract URLs
+                            tree = lxml.html.fromstring(page_source)
+                            rows = tree.xpath("//table[@id='body_x_grid_grd']//tr[td]")
+                            
+                            urls = []
+                            for row in rows:
+                                hrefs = row.xpath("./td[2]//a/@href")
+                                if hrefs:
+                                    urls.append(f"https://bcbid.gov.bc.ca{hrefs[0]}")
+                                else:
+                                    urls.append("")
+                            
+                            df['Opportunity Url'] = pd.Series(urls)
+                            table_html = df.to_html(index=False)
+                
+                            global_all_table_htmls.append(table_html)
+                            global_all_dfs.append(df)
+                            scan_rows += len(df)
+                            scan_pages += 1
+                                
+                            # Check pagination
+                            scriptReturnResult = await tab.execute_script("""
+                                (() => {
+                                    const nextBtn = document.getElementById("body_x_grid_gridPagerBtnNextPage");
+                                    if (!nextBtn) return true;
+                                    const isClassDisabled = nextBtn.className.toLowerCase().includes('disabled');
+                                    return isClassDisabled || nextBtn.disabled;
+                                })()
+                            """, return_by_value=True, await_promise=True)
+                            print(f"Next button status: {scriptReturnResult}")
+
+                            try:
+                                is_disabled = scriptReturnResult.get('result', {}).get('result', {}).get('value')
+                            except Exception as e:
+                                print(f"Error checking if next button is disabled: {e}")
+                                is_disabled = True
+                            
+                            if is_disabled:
+                                print(f"Reached the last page for {scan['name']}.")
+                                break
+                                
+                            print(f"Clicking 'Next' button to navigate to page {page + 1}...")
+                            await tab.execute_script('document.getElementById("body_x_grid_gridPagerBtnNextPage").click()')
+                            
+                            page += 1
+                            
+                        except Exception as e:
+                            print(f"Error encountered during pagination on page {page}: {e}")
+                            pagination_note = str(e)[:120]
+                            break
+
+                    await tab.take_screenshot(f'{FILE_DIR}/{scan["name"].replace(" ", "_")}_last_page.png', quality=90, beyond_viewport=True)
+                except Exception as e:
+                    print(f"Error during tabular data extraction for {scan['name']}: {e}")
+                    pagination_note = str(e)[:120]
+
+                current_stat["pages"] = scan_pages
+                current_stat["rows"] = scan_rows
+                if scan_rows > 0:
+                    current_stat["status"] = "✅ Success"
+                    if pagination_note:
+                        current_stat["notes"] = f"Stopped on page {scan_pages + 1}: {pagination_note}"
+                elif "no tables found" in pagination_note.lower():
+                    current_stat["status"] = "💤 0 rows"
+                    current_stat["notes"] = "No matching opportunities table"
+                elif pagination_note:
+                    current_stat["status"] = "⚠️ Extraction error"
+                    current_stat["notes"] = pagination_note
+                else:
+                    current_stat["status"] = "💤 0 rows"
+
+                # make FILE_DIR if it doesnt exist
+                if not os.path.exists(FILE_DIR):
+                    os.mkdir(FILE_DIR)
+                # Optional network events bundle save per scan
+                await tab.save_bundle(f"{FILE_DIR}/bcbid_{scan['name'].replace(' ', '_')}.zip")
+
+                # click the reset button to start the next scan
+                # body_x_prxFilterBar_x_cmdRazBtn
+                
+                print(f"Clicking 'Reset' button...")
+
+                if scan_index < len(scans) - 1:
+                    try:
+                        await tab.execute_script('document.getElementById("body_x_prxFilterBar_x_cmdRazBtn").click()')
+                        # let reset happen
+                        await asyncio.sleep(10)
+                    except Exception as e:
+                        print(f"Error clicking 'Reset' button: {e}")
+                print(f"Scan {scan['name']} complete.")
+                # save csv as temp with scan name combine global dfs
+                if global_all_dfs:
+                    df_temp = pd.concat(global_all_dfs, ignore_index=True)
+                    df_temp.to_csv(f"{FILE_DIR}/{scan['name'].replace(' ', '_')}.csv", index=False)
+
+            # --- END OF SCANS: Combine, Deduplicate and Save Phase ---
+            print(f"\n========== Scans complete. Processing output... ==========")
+            
+            try:
+                with open(f"{FILE_DIR}/bcbid.html", "w", encoding="utf-8") as f:
+                    f.write("<html><head><meta charset='utf-8'></head><body>\n")
+                    for idx, html_content in enumerate(global_all_table_htmls):
+                        f.write(f"<h2>Table Page Extraction {idx + 1}</h2>\n")
+                        f.write(html_content)
+                        f.write("\n<hr>\n")
+                    f.write("</body></html>\n")
+                print(f"Successfully compiled all tables to 'bcbid.html'")
+            except Exception as e:
+                print(f"Failed to write combined HTML file: {e}")
+
+            if global_all_dfs:
+                try:
+                    # Concatenate all DataFrames
+                    final_df = pd.concat(global_all_dfs, ignore_index=True)
+                    # final_df.dropna(how='all', inplace=True) 
+                    
+                    original_count = len(final_df)
+                    # Drop duplicate URLs gathered from combining scans
+                    final_df.drop_duplicates(subset=['Opportunity Url'], inplace=True, keep='first')
+                    
+                    report["total_rows"] = original_count
+                    report["unique_rows"] = len(final_df)
+                    print(f"Total rows extracted: {original_count}. Distinct unique rows after merge: {len(final_df)}")
+                    
+                    # Save DataFrames
+                    final_df.to_csv(f"{FILE_DIR}/bid_recent_raw.csv", index=False, encoding='utf-8')
+                    final_df.to_csv(f"{FILE_DIR}/bid_recent.csv", index=False, encoding='utf-8')
+                    print("Successfully combined and saved merged data to CSVs.")
+                except Exception as e:
+                    print(f"Failed to concatenate or save CSV: {e}")
+            else:
+                print("No DataFrames were created across any scans. Skipping CSV generation.")
+
+
+            # --- Deep Dive Link Extraction Phase ---
+            csv_path = f"{FILE_DIR}/bid_recent.csv"
+            
+            if os.path.exists(csv_path):
+                print(f"Found {csv_path}. Processing individual distinct opportunity URLs...")
+                df = pd.read_csv(csv_path)
+                report["detail_total"] = len(df)
+                CITY_MAPPING = load_city_mapping('data/city.csv')
+                
+                for col in ['Name', 'Email', 'Phone', 'City']:
+                    if col not in df.columns:
+                        df[col] = ""
+
+                blocked_error = None
+                for index, row in df.iterrows():
+                    try:
+                        url = row.get('Opportunity Url')
+                        if pd.isna(url) or not url:
+                            continue
+
+                        print(f"Navigating to {url}")
+                        await tab.go_to(url)
+                        report["detail_visited"] += 1
+                        
+                        await asyncio.sleep(random.uniform(1.5, 3.0))
+
+                        selector = "//h2[contains(text(), 'RFx General Information')]"
+                        success = await perform_human_loop(tab, selector, max_attempts=1)
+
+                        if not success:
+                            success = await stop_if_browser_check(tab, selector, f"detail page {url}")
+
+                        if not success:
+                            print(f"Warning: Could not definitively find general info tab on {url}")
+
+                        page_source = await tab.page_source()
+                        clean_text = re.sub(r'<[^>]+>', ' ', page_source)
+                        clean_text = re.sub(r'\s+', ' ', clean_text)
+
+                        email_match = re.search(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', clean_text)
+                        email = email_match.group(0) if email_match else ""
+
+                        name = ""
+                        phone = ""
+                        
+                        if email:
+                            report["contacts_found"] += 1
+                            email_idx = clean_text.find(email)
+                            start_idx = max(0, email_idx - 200)
+                            end_idx = min(len(clean_text), email_idx + 200)
+                            window = clean_text[start_idx:end_idx]
+
+                            attention_match = re.search(r'Attention:\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)', window)
+                            if attention_match:
+                                name = attention_match.group(1).strip()
+                            else:
+                                pre_email_window = clean_text[max(0, email_idx - 80):email_idx]
+                                name_match = re.search(r'\b([A-Z][a-z]+\s+[A-Z][a-z]+)\b', pre_email_window)
+                                if name_match:
+                                    name = name_match.group(1).strip()
+
+                            phone_match = re.search(r'\(?\b\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b', window)
+                            if phone_match:
+                                phone = phone_match.group(0).strip()
+
+                        row_dict = row.to_dict()
+                        city = find_bcbid_city_match(row_dict, CITY_MAPPING)
+
+                        if city.lower() == DEFAULT_CITY:
+                            no_tags_clean_text = clean_technical_noise(clean_text)
+                            deep_scan_city = scan_text_for_cities(no_tags_clean_text, CITY_MAPPING)
+                            city = deep_scan_city
+
+                        df.at[index, 'Email'] = email
+                        df.at[index, 'Name'] = name
+                        df.at[index, 'Phone'] = phone
+                        df.at[index, 'City'] = city
+
+                    except BrowserCheckBlocked as blocked:
+                        # Stop visiting further pages; keep what was collected, then fail the run
+                        report["blocked_on_detail"] = True
+                        blocked_error = blocked
+                        break
+                    except Exception as e:
+                        report["detail_errors"] += 1
+                        print(f"Error processing {url}: {e}")
+
+                df.to_csv(csv_path, index=False, encoding='utf-8')
+                if blocked_error:
+                    print(f"Saved partial contact details to {csv_path} before stopping.")
+                    blocked_error.scan_report = report
+                    raise blocked_error
+                print(f"Successfully processed URLs and updated {csv_path} with Contact fields.")
+            return report
+        except Exception as exc:
+            if not hasattr(exc, "scan_report"):
+                exc.scan_report = report
+            raise
+
+
+def _write_bcbid_scraper_summary(
+    *,
+    succeeded: bool,
+    attempt_rows: list[list],
+    report: dict | None,
+) -> None:
+    bullets = [
+        ("Status", status_badge("success" if succeeded else "failure")),
+    ]
+    extra_blocks = []
+
+    if report:
+        bullets.extend([
+            ("Active Connection", f"`{report['attempt']}`"),
+            ("Issue Date Window", f"`{report['min_date']}` to `{report['max_date']}`"),
+            ("Target Organizations", f"{report['org_count']} across {report['org_batches']} batch(es)"),
+            ("Rows Extracted Across Scans", f"{report['total_rows']} total -> **{report['unique_rows']}** unique opportunities"),
+            (
+                "Deep-Dive Detail Pages",
+                f"{report['detail_visited']}/{report['detail_total']} visited, "
+                f"**{report['contacts_found']}** contacts found"
+                + (f", {report['detail_errors']} errors" if report["detail_errors"] else "")
+                + (" (stopped by browser check)" if report["blocked_on_detail"] else ""),
+            ),
+        ])
+        scan_table_rows = [
+            [
+                s["name"],
+                f"{s['confirmed']}/{s['targets']}",
+                s["validation"],
+                s["pages"],
+                s["rows"],
+                s["status"],
+                s["notes"] or "—",
+            ]
+            for s in report.get("scans", [])
+        ]
+        if scan_table_rows:
+            extra_blocks.append(
+                "#### Scan Breakdown\n\n"
+                + format_markdown_table(
+                    ["Scan", "Filters Confirmed", "Validation", "Pages", "Rows", "Status", "Notes"],
+                    scan_table_rows,
+                )
+            )
+
+    if attempt_rows:
+        extra_blocks.append(
+            "#### Connection Attempts\n\n"
+            + format_markdown_table(
+                ["Attempt", "Connection", "Outcome", "Details"],
+                attempt_rows,
+            )
+        )
+
+    append_summary_section(
+        "BC Bid Scraper Summary",
+        bullets=bullets,
+        extra_markdown="\n\n".join(extra_blocks),
+    )
 
 
 def _alert(message):
@@ -832,6 +981,8 @@ async def main():
     global SEND_BLOCK_ALERT
     attempts = build_proxy_attempts(max_attempts=MAX_ATTEMPTS)
     failures = []
+    attempt_rows = []
+    last_report = None
     print(f"[BC Bid] {len(attempts)} attempt(s) planned: "
           + ", ".join(attempt.describe() for attempt in attempts))
     try:
@@ -840,8 +991,12 @@ async def main():
             # Retries are expected: don't spam Discord until the last one.
             SEND_BLOCK_ALERT = number == len(attempts)
             try:
-                await scrape_attempt(attempt)
+                report = await scrape_attempt(attempt)
+                if isinstance(report, dict):
+                    last_report = report
             except Exception as exc:
+                if isinstance(getattr(exc, "scan_report", None), dict):
+                    last_report = exc.scan_report
                 if isinstance(exc, BrowserCheckBlocked):
                     kind = "browser check (reCAPTCHA v3) refused us"
                 elif isinstance(exc, FailedToStartBrowser):
@@ -852,6 +1007,12 @@ async def main():
                     kind = "unexpected error"
                 detail = f"{attempt.describe()}: {type(exc).__name__}: {exc}"
                 failures.append(detail)
+                attempt_rows.append([
+                    f"{number}/{len(attempts)}",
+                    f"`{attempt.describe()}`",
+                    "❌ Failed",
+                    f"{kind}: {str(exc)[:140]}",
+                ])
                 print(f"[BC Bid] Attempt {number} failed ({kind}): {exc}")
 
                 if number < len(attempts):
@@ -859,12 +1020,28 @@ async def main():
                     await asyncio.sleep(ATTEMPT_PAUSE_SECONDS)
                     continue
 
+                _write_bcbid_scraper_summary(
+                    succeeded=False,
+                    attempt_rows=attempt_rows,
+                    report=last_report,
+                )
                 message = f"BC Bid scraper failed after {len(attempts)} attempt(s): {'; '.join(failures)}"
                 print(f"::error title=BC Bid scraper failed::{message}")
                 if not getattr(exc, "alerted", False):
                     _alert(message)
                 raise
             else:
+                attempt_rows.append([
+                    f"{number}/{len(attempts)}",
+                    f"`{attempt.describe()}`",
+                    "✅ Succeeded",
+                    "Completed scan pass",
+                ])
+                _write_bcbid_scraper_summary(
+                    succeeded=True,
+                    attempt_rows=attempt_rows,
+                    report=last_report,
+                )
                 print(f"[BC Bid] Attempt {number} ({attempt.describe()}) succeeded.")
                 return
     finally:

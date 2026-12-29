@@ -13,6 +13,7 @@ import sys
 import pytest
 
 from lib.discord import send_discord_embed
+from lib.step_summary import append_summary_section, escape_md_cell, status_badge
 
 GREEN, RED = 3066993, 15158332
 
@@ -55,7 +56,7 @@ def main(args):
         title = f"❌ {name}: failures detected"
         description = (f"{len(collector.failed)} of {total} tests failed. "
                        "A site's page structure/styling may have changed - check the matching scraper.")
-        failures = "\n".join(f"• **{name}**: {msg}" for name, msg in collector.failed) or f"pytest exit code {exit_code}"
+        failures = "\n".join(f"• **{t_name}**: {msg}" for t_name, msg in collector.failed) or f"pytest exit code {exit_code}"
         fields = {"Failures": failures[:1000]}
         color = RED
 
@@ -63,6 +64,34 @@ def main(args):
         fields["Skipped"] = ", ".join(collector.skipped)[:1000]
     if run_url:
         fields["Run"] = run_url
+
+    failure_rows = [[f"`{t_name}`", "❌ Failed", msg] for t_name, msg in collector.failed]
+    extra_parts = []
+    if collector.passed:
+        passed_list = "\n".join(f"- ✅ `{escape_md_cell(p)}`" for p in collector.passed)
+        extra_parts.append(
+            f"<details>\n<summary>Passed Tests ({len(collector.passed)})</summary>\n\n{passed_list}\n\n</details>"
+        )
+    if collector.skipped:
+        skipped_list = "\n".join(f"- ⏭️ `{escape_md_cell(s)}`" for s in collector.skipped)
+        extra_parts.append(
+            f"<details>\n<summary>Skipped Tests ({len(collector.skipped)})</summary>\n\n{skipped_list}\n\n</details>"
+        )
+
+    append_summary_section(
+        f"{name} Summary",
+        bullets=[
+            ("Status", status_badge("passed" if exit_code == 0 else "failed")),
+            ("Sites Covered", sites),
+            ("Passed", len(collector.passed)),
+            ("Failed", len(collector.failed)),
+            ("Skipped", len(collector.skipped)),
+            ("Pytest Exit Code", exit_code),
+        ],
+        table_headers=["Test", "Result", "Failure Reason"] if failure_rows else (),
+        table_rows=failure_rows,
+        extra_markdown="\n\n".join(extra_parts),
+    )
 
     print(f"\n{title}\n{description}")
     send_discord_embed(os.getenv("DISCORD_WEBHOOK_URL"), title, description, fields, color=color)

@@ -256,15 +256,25 @@ def _get_project_description_follow_up(html_content):
 
 def main():
     """Main function to run the scraper."""
+    from lib.step_summary import append_summary_section, status_badge
+
     # 1. Fetch the list of all current bids
     bids_summary_df = fetch_bids_summary(BIDS_URL)
 
     if bids_summary_df.empty:
         print("No bids found or an error occurred. Exiting.")
+        append_summary_section(
+            "CRD Bid Opportunities Summary",
+            bullets=[
+                ("Status", status_badge("empty")),
+                ("Listing URL", BIDS_URL),
+                ("Listing Bids Found", 0),
+            ],
+        )
         return
+    BASE_DIR = os.getenv('BASE_DIR', "screenshots")
     try:
         print("Saving bids_summary.csv...")
-        BASE_DIR = os.getenv('BASE_DIR', "screenshots")
         # make data folder if it doesn't exist
         os.makedirs(BASE_DIR, exist_ok=True)
         # make data folder
@@ -285,13 +295,39 @@ def main():
     with open(f"{BASE_DIR}/crd_bids.json", "w") as f:
         json.dump(all_bid_data, f, indent=4)
     # print("All bid data saved to crd_bids.json")
-    process_and_send_tenders({
-        "data": all_bid_data,
-        "region_name": "Capital Regional District", # Use the hardcoded city name as the region
-        'hide_tiny_url': os.getenv('HIDE_TINY_URL', False),
-        'file_prefix': 'tenders',
-        'tender_authority': "Capital Regional District - Purchasing", # Dynamic tender authority
-    })
+    try:
+        stats = process_and_send_tenders({
+            "data": all_bid_data,
+            "region_name": "Capital Regional District", # Use the hardcoded city name as the region
+            'hide_tiny_url': os.getenv('HIDE_TINY_URL', False),
+            'file_prefix': 'tenders',
+            'tender_authority': "Capital Regional District - Purchasing", # Dynamic tender authority
+        }) or {}
+    except Exception as e:
+        append_summary_section(
+            "CRD Bid Opportunities Summary",
+            bullets=[
+                ("Status", status_badge("failure")),
+                ("Listing Bids Found", len(bids_summary_df)),
+                ("Detail Pages Scraped", len(all_bid_data)),
+                ("Error", str(e)[:200]),
+            ],
+        )
+        raise
+
+    uploaded = stats.get("uploaded", 0)
+    failed = stats.get("failed", 0)
+    append_summary_section(
+        "CRD Bid Opportunities Summary",
+        bullets=[
+            ("Status", status_badge("partial" if failed > 0 else ("success" if uploaded > 0 else "empty"))),
+            ("Listing Bids Found", len(bids_summary_df)),
+            ("Detail Pages Scraped", len(all_bid_data)),
+            ("Matched Execution Window", stats.get("window_matched", 0)),
+            ("Mapped & Classified", stats.get("mapped", 0)),
+            ("API Uploaded", f"**{uploaded}** succeeded, **{failed}** failed"),
+        ],
+    )
 
 if __name__ == "__main__":
     main()

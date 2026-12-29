@@ -216,8 +216,18 @@ def process_and_send_canadabuys_tenders(params: dict):
     file_prefix = params.get('file_prefix', 'canadabuys_tender')
     region_name = params.get('region_name', 'victoria')
     
+    raw_input_count = len(tender_records)
     if not tender_records:
         print("No CanadaBuys tender records to process.")
+        from lib.step_summary import append_summary_section, status_badge
+        append_summary_section(
+            "CanadaBuys Data Processor Summary",
+            bullets=[
+                ("Status", status_badge("empty")),
+                ("Region", region_name),
+                ("Input CSV Records", 0),
+            ],
+        )
         send_discord_message(f"No tender records to process for {region_name}.", discord_webhook_url)
         return
 
@@ -228,6 +238,7 @@ def process_and_send_canadabuys_tenders(params: dict):
 
     # Filter by Execution Window
     tender_records = filter_tenders_by_last_run(tender_records, date_field='Open/amendment date')
+    window_matched_count = len(tender_records)
     
     # Pre-process keywords for filtering
     unrelated_phrases_lower = [phrase.lower() for phrase in unrelated_phrases]
@@ -236,6 +247,7 @@ def process_and_send_canadabuys_tenders(params: dict):
     
     # Filter out unrelated records
     filtered_tender_records =[]
+    excluded_reasons = {"keyword": 0, "commodity": 0, "organization": 0}
     for record in tender_records:
         description = str(record.get('Description', '')).lower()
         title = str(record.get('Title', '')).lower()
@@ -260,12 +272,15 @@ def process_and_send_canadabuys_tenders(params: dict):
         opp_id = record.get('link', 'Unknown').split('/')[-1] if record.get('link') else 'Unknown ID'
         
         if is_unrelated_desc:
+            excluded_reasons["keyword"] += 1
             print(f"⏭️ Skipping unrelated tender {opp_id} due to keyword match.")
             print(f"Title/Desc matched exclusion rule.")
         elif is_unrelated_comm:
+            excluded_reasons["commodity"] += 1
             print(f"⏭️ Skipping unrelated tender {opp_id} due to exact commodity match.")
             print(f"Commodity: {raw_commodity}\n")
         elif is_unrelated_org:
+            excluded_reasons["organization"] += 1
             print(f"⏭️ Skipping unrelated tender {opp_id} due to excluded organization.")
             print(f"Organization: {record.get('Organization')}\n")
         else:
@@ -280,6 +295,7 @@ def process_and_send_canadabuys_tenders(params: dict):
         
     print(f"✅ Filtered down to {len(filtered_tender_records)} relevant records from {len(tender_records)}.")
     final_mapped_data =[]
+    issue_results = {}
     try:
         issue_results = get_latest_issue()
     except Exception as e:
@@ -310,6 +326,7 @@ def process_and_send_canadabuys_tenders(params: dict):
     total_failed = 0
     regions_processed = []
     regions_failed =[]
+    city_rows = []
 
     for entry in final_mapped_data:
         # Fallback to 'Various Locations' or base city if missing
@@ -373,9 +390,11 @@ def process_and_send_canadabuys_tenders(params: dict):
 
             if current_failed == 0:
                 regions_processed.append(f"✅ **{city_name}**: {current_success} sent")
+                city_rows.append([city_name, num_records, current_success, current_failed, "✅ ok"])
             else:
                 regions_processed.append(f"⚠️ **{city_name}**: {current_success} success, {current_failed} failed")
                 regions_failed.append(f"❌ **{city_name}**: {current_failed} failed")
+                city_rows.append([city_name, num_records, current_success, current_failed, "⚠️ partial" if current_success else "❌ failed"])
                 
             print(f"🎉 CanadaBuys API submission successful for {city_name}!")
 
@@ -385,11 +404,35 @@ def process_and_send_canadabuys_tenders(params: dict):
                 print(f"Response Text: {http_err.response.text}")
             total_failed += len(city_entries)
             regions_failed.append(f"❌ **{city_name}**: HTTP Error")
+            city_rows.append([city_name, len(city_entries), 0, len(city_entries), f"❌ HTTP {getattr(http_err.response, 'status_code', 'error')}"])
             
         except Exception as e:
             print(f"❌ An unexpected error occurred: {e}")
             total_failed += len(city_entries)
             regions_failed.append(f"❌ **{city_name}**: Exception {e}")
+            city_rows.append([city_name, len(city_entries), 0, len(city_entries), f"❌ {type(e).__name__}"])
+
+    from lib.step_summary import append_summary_section, status_badge
+    overall_status = (
+        "empty" if total_found == 0 and not regions_failed
+        else ("failure" if total_failed and not total_success else ("partial" if total_failed else "success"))
+    )
+    excl_total = sum(excluded_reasons.values())
+    excl_detail = ", ".join(f"{k}: {v}" for k, v in excluded_reasons.items() if v)
+    bullets = [
+        ("Status", status_badge(overall_status)),
+        ("Input CSV Records", raw_input_count),
+        ("Matched Run Window", window_matched_count),
+        ("Excluded", f"{excl_total}" + (f" ({excl_detail})" if excl_detail else "")),
+        ("Mapped & Classified", total_found),
+        ("API Uploaded", f"**{total_success}** succeeded, **{total_failed}** failed"),
+    ]
+    append_summary_section(
+        "CanadaBuys Data Processor Summary",
+        bullets=bullets,
+        table_headers=["City", "Records", "Uploaded", "Failed", "Status"] if city_rows else None,
+        table_rows=city_rows if city_rows else None,
+    )
         
     if total_found > 0 or regions_failed:
         color_code = 3066993 if total_failed == 0 else 15158332 # Green if all good, Red if any failures
@@ -422,6 +465,7 @@ def process_and_send_canadabuys_tenders(params: dict):
 
 
 if __name__ == "__main__":
+    from lib.step_summary import append_summary_section, status_badge
     FILE_DIR = os.environ.get("FILE_DIR") or "screenshots_canadabuys"
     FILE_NAME = "canadabuys_final_details.csv"
     potential_paths = [
@@ -444,7 +488,9 @@ if __name__ == "__main__":
         print("Weekday:", weekday)
         if weekday in [5, 6]:
             print("Ignoring error on Saturday or Sunday.")
+            append_summary_section("CanadaBuys Data Processor Summary", bullets=[("Status", status_badge("skipped")), ("Input File", f"`{FILE_NAME}` not found (weekend skip)")])
             exit(0)
+        append_summary_section("CanadaBuys Data Processor Summary", bullets=[("Status", status_badge("failure")), ("Input File", f"`{FILE_NAME}` not found in `{FILE_DIR}`")])
         # raise ValueError("No File Found")
         discord_webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
         send_discord_embed(
@@ -470,6 +516,7 @@ if __name__ == "__main__":
             process_and_send_canadabuys_tenders(params)
         except Exception as e:
             print(f"❌ An unexpected error occurred in __main__: {e}")
+            append_summary_section("CanadaBuys Data Processor Summary", bullets=[("Status", status_badge("failure")), ("Input File", f"`{OUTPUT_CSV}`"), ("Error", f"`{type(e).__name__}: {str(e)[:200]}`")])
             try:
                 discord_webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
                 send_discord_embed(

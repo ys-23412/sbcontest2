@@ -79,6 +79,10 @@ jobs:
             screenshots/
           retention-days: 1
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "RDN Scraper" --status "${{ job.status }}"
+
   processor_job_rdn:
     runs-on: macos-latest
     needs: scraper_job_rdn
@@ -120,6 +124,10 @@ jobs:
         with:
           name: upload_data
           path: data/
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "RDN Processor" --status "${{ job.status }}"
 
   # ==========================================
   # DISTRICT OF PORT HARDY JOBS
@@ -165,6 +173,10 @@ jobs:
             screenshots
           retention-days: 1
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Port Hardy Scraper" --status "${{ job.status }}"
+
   processor_job_porthardy:
     runs-on: macos-latest
     needs: scraper_job_porthardy
@@ -205,6 +217,10 @@ jobs:
         with:
           name: upload_data_porthardy
           path: data/
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Port Hardy Processor" --status "${{ job.status }}"
 
   # ==========================================
   # CANADABUYS JOBS
@@ -248,6 +264,10 @@ jobs:
             screenshots_canadabuys/
           retention-days: 3
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "CanadaBuys Scraper" --status "${{ job.status }}"
+
   processor_job_canadabuys:
     runs-on: macos-latest
     needs: scraper_job_canadabuys
@@ -286,6 +306,10 @@ jobs:
         with:
           name: upload_data_canadabuys
           path: data/
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "CanadaBuys Processor" --status "${{ job.status }}"
 
   scraper_job_scr:
     if: ${{ github.event.inputs.target_job == 'scr' }}
@@ -332,6 +356,10 @@ jobs:
             screenshots
           retention-days: 1
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "SRD Scraper" --status "${{ job.status }}"
+
   processor_job_scr:
     runs-on: macos-latest
     needs: scraper_job_scr
@@ -373,3 +401,7 @@ jobs:
         with:
           name: upload_data_scr
           path: data/
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "SRD Processor" --status "${{ job.status }}"

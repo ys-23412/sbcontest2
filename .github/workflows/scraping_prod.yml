@@ -204,6 +204,10 @@ jobs:
           name: xvfb-session-video-bonfire
           path: video_recordings/session.mp4
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Bonfire Tenders" --status "${{ job.status }}"
+
   # JOB 2: Dev Bids and Tenders
   bids-and-tenders:
     runs-on: ubuntu-latest
@@ -257,6 +261,10 @@ jobs:
           name: xvfb-session-video
           path: video_recordings/session.mp4
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Bids & Tenders" --status "${{ job.status }}"
+
   # JOB 3: Scrap CRD Website Dev
   scrape-crd:
     runs-on: ubuntu-latest
@@ -291,3 +299,7 @@ jobs:
           name: crd-data
           path: data/
           retention-days: 3
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "CRD Bid Opportunities" --status "${{ job.status }}"

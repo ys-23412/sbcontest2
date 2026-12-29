@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from lib.timing import get_execution_window
 from dotenv import load_dotenv
 from lib.discord import send_discord_embed
+from lib.step_summary import append_summary_section, status_badge
 import re
 import copy
 import time
@@ -195,6 +196,7 @@ def main():
     # Attempt 1 for everyone; failures retry after 5 minutes, then after 2 more minutes
     # with FALLBACK_CITY as the city/region. map_data only raises before anything is
     # inserted, so a retry can't create duplicates.
+    summary_rows = []
     pending = upload_jobs
     for attempt in range(len(RETRY_DELAYS_SECONDS) + 1):
         is_last = attempt == len(RETRY_DELAYS_SECONDS)
@@ -231,8 +233,10 @@ def main():
             retry_note = f" (attempt {attempt + 1}{', as ' + city_for_attempt if city_for_attempt != job['city_name'] else ''})" if attempt > 0 else ""
             if current_failed == 0:
                 regions_processed.append(f"✅ **{authority}**: {current_success} sent{retry_note}")
+                summary_rows.append([authority, city_for_attempt, num_records, current_success, 0, f"✅ Sent{retry_note}"])
             else:
                 regions_processed.append(f"⚠️ **{authority}**: {current_success} success, {current_failed} failed{retry_note}")
+                summary_rows.append([authority, city_for_attempt, num_records, current_success, current_failed, f"⚠️ Partial/Failed{retry_note}"])
 
         pending = still_failing
         if not pending:
@@ -240,10 +244,37 @@ def main():
 
     for job in pending:
         total_failed += job["num_records"]
+        err_snippet = job.get('last_error', '')[:120]
         regions_failed.append(
             f"❌ **{job['authority']}**: Failed after {len(RETRY_DELAYS_SECONDS) + 1} attempts "
-            f"({job['num_records']} records lost): {job.get('last_error', '')[:120]}"
+            f"({job['num_records']} records lost): {err_snippet}"
         )
+        summary_rows.append([
+            job["authority"],
+            job["city_name"],
+            job["num_records"],
+            0,
+            job["num_records"],
+            f"❌ Failed ({len(RETRY_DELAYS_SECONDS) + 1} attempts): {err_snippet}",
+        ])
+
+    overall_status = (
+        "failure"
+        if regions_failed and total_success == 0
+        else ("partial" if total_failed > 0 else ("success" if total_found > 0 else "empty"))
+    )
+    append_summary_section(
+        "Bonfire API Upload Summary",
+        bullets=[
+            ("Status", status_badge(overall_status)),
+            ("Total Valid Found", total_found),
+            ("Total Uploaded", total_success),
+            ("Total Failed", total_failed),
+            ("Portals With No New Tenders", ", ".join(regions_empty) if regions_empty else "None"),
+        ],
+        table_headers=["Authority", "City", "Valid Found", "Uploaded", "Failed", "Status"],
+        table_rows=summary_rows,
+    )
 
     # --- SEND DISCORD NOTIFICATION ---
     discord_webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
