@@ -209,6 +209,10 @@ jobs:
           retention-days: 1
           path: downloaded_bundles
           name: browser-cache
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Bonfire Tenders (Dev)" --status "${{ job.status }}"
   # JOB 2: Dev Bids and Tenders
   # bids-and-tenders-dev:
   #   runs-on: ubuntu-latest
@@ -302,3 +306,7 @@ jobs:
           name: crd-data
           path: data/
           retention-days: 3
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "CRD Bid Opportunities (Dev)" --status "${{ job.status }}"

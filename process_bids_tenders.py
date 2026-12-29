@@ -280,18 +280,28 @@ async def scrap_bids_and_tenders_site(config: dict):
 
         print("clean entries", clean_entries)
 
-        process_and_send_bid_tenders({
+        upload_stats = process_and_send_bid_tenders({
             "data": clean_entries,
             "region_name": region_name,
             'hide_tiny_url': os.getenv('HIDE_TINY_URL', False),
             'file_prefix': file_prefix,
             'tender_authority': tender_authority,
-        })
+        }) or {}
+        return {
+            "listing_rows": len(final_data),
+            "details_scraped": len(full_results),
+            "in_window": len(clean_entries),
+            "mapped": upload_stats.get("mapped", 0),
+            "uploaded": upload_stats.get("uploaded", 0),
+            "failed": upload_stats.get("failed", 0),
+        }
 
 async def main():
     """
     Main function to define and run scrapers for multiple municipalities.
     """
+    from lib.step_summary import append_summary_section, status_badge
+
     # Define an array of dictionaries, each representing a target site.
     # You can easily add more municipalities to this list.
     municipalities_to_scrape = [
@@ -334,24 +344,78 @@ async def main():
         }
     ]
     discord_webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
+    summary_rows = []
+    sites_failed = 0
+    total_uploaded = 0
+
     for municipality in municipalities_to_scrape:
-        print(f"--- Starting scrape for {municipality['tender_authority']} ---")
+        authority = municipality['tender_authority']
+        region = municipality['region_name']
+        print(f"--- Starting scrape for {authority} ---")
         try:
-            await scrap_bids_and_tenders_site(municipality)
-            print(f"--- Successfully finished scrape for {municipality['region_name']} ---")
+            stats = await scrap_bids_and_tenders_site(municipality) or {}
+            print(f"--- Successfully finished scrape for {region} ---")
+            total_uploaded += stats.get("uploaded", 0)
+            row_status = "✅ Uploaded" if stats.get("uploaded", 0) > 0 else "💤 0 new in window"
+            summary_rows.append([
+                authority,
+                region,
+                stats.get("listing_rows", 0),
+                stats.get("details_scraped", 0),
+                stats.get("in_window", 0),
+                stats.get("uploaded", 0),
+                row_status,
+            ])
         except Exception as e:
-            print(f"!!! An error occurred while scraping {municipality['region_name']}: {e} !!!")
+            print(f"!!! An error occurred while scraping {region}: {e} !!!")
             # Optionally, send an error notification
-            send_discord_message(f"Scraper failed for {municipality['region_name']} with error: {e}", discord_webhook_url)
+            send_discord_message(f"Scraper failed for {region} with error: {e}", discord_webhook_url)
             try:
                 time.sleep(10)
-                await scrap_bids_and_tenders_site(municipality)
-                print(f"--- Successfully finished scrape for {municipality['region_name']} ---")
-            except Exception as e:
-                print(f"!!! An error occurred while scraping {municipality['region_name']}: {e} !!!")
-                send_discord_message(f"Scraper failed for {municipality['region_name']} with error: {e}", discord_webhook_url)
+                stats = await scrap_bids_and_tenders_site(municipality) or {}
+                print(f"--- Successfully finished scrape for {region} ---")
+                total_uploaded += stats.get("uploaded", 0)
+                row_status = "✅ Uploaded (retry)" if stats.get("uploaded", 0) > 0 else "💤 0 new in window (retry)"
+                summary_rows.append([
+                    authority,
+                    region,
+                    stats.get("listing_rows", 0),
+                    stats.get("details_scraped", 0),
+                    stats.get("in_window", 0),
+                    stats.get("uploaded", 0),
+                    row_status,
+                ])
+            except Exception as retry_err:
+                sites_failed += 1
+                print(f"!!! An error occurred while scraping {region}: {retry_err} !!!")
+                send_discord_message(f"Scraper failed for {region} with error: {retry_err}", discord_webhook_url)
+                summary_rows.append([
+                    authority,
+                    region,
+                    "—",
+                    "—",
+                    "—",
+                    0,
+                    f"❌ Failed: {str(retry_err)[:100]}",
+                ])
 
         print("-" * 50)
+
+    overall = (
+        "failure"
+        if sites_failed == len(municipalities_to_scrape)
+        else ("partial" if sites_failed > 0 else "success")
+    )
+    append_summary_section(
+        "Bids & Tenders Scan Summary",
+        bullets=[
+            ("Status", status_badge(overall)),
+            ("Portals Scanned", f"{len(municipalities_to_scrape) - sites_failed}/{len(municipalities_to_scrape)} succeeded"),
+            ("Total Uploaded", total_uploaded),
+        ],
+        table_headers=["Portal / Authority", "Region", "Listing Rows", "Details Parsed", "In Window", "Uploaded", "Status"],
+        table_rows=summary_rows,
+    )
 
 
 if __name__ == "__main__":

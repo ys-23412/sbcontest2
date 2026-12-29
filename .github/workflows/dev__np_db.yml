@@ -35,3 +35,7 @@ jobs:
           name: scrapped-data
           path: data/
           retention-days: 3 # Artifact will now be retained for 90 days
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "NP Dev Scraping" --status "${{ job.status }}"

@@ -262,3 +262,7 @@ jobs:
           name: bonfire-rescrape-data
           path: data/
           retention-days: 3
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Bonfire Rescrape" --status "${{ job.status }}"

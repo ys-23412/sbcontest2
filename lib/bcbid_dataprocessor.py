@@ -12,7 +12,9 @@ import dateparser
 import requests
 import unidecode
 import re
+from collections import Counter
 from lib.discord import send_discord_embed, send_discord_message
+from lib.step_summary import append_summary_section, status_badge
 from lib.utils import dash_pattern, unrelated_phrases, unrelated_commodities, unrelated_organizations, \
 load_city_mapping, find_bcbid_city_match
 from lib.timing import filter_tenders_by_last_run
@@ -226,8 +228,17 @@ def process_and_send_bcbid_tenders(params: dict):
     file_prefix = params.get('file_prefix', 'bcbid_tender')
     region_name = params.get('region_name', 'BC Bid Provincial')
     
+    raw_input_count = len(tender_records)
     if not tender_records:
         print("No BC Bid tender records to process.")
+        append_summary_section(
+            "BC Bid Data Processor Summary",
+            bullets=[
+                ("Status", status_badge("empty")),
+                ("Region", region_name),
+                ("Input CSV Records", 0),
+            ],
+        )
         send_discord_message(f"No tender records to process for {region_name}.", discord_webhook_url)
         return
 
@@ -238,6 +249,7 @@ def process_and_send_bcbid_tenders(params: dict):
 
     # Filter by Execution Window
     tender_records = filter_tenders_by_last_run(tender_records)
+    window_count = len(tender_records)
     
     # we want filter out unrelated records
     # keywords to filter by
@@ -413,6 +425,9 @@ def process_and_send_bcbid_tenders(params: dict):
     except Exception as e:
         print(f"⚠️ Failed to store or send excluded records to Discord: {e}")
 
+    city_summary_rows = []
+    api_exception = None
+
     # 2. Iterate through each city and send separate API requests
     for city_name, city_entries in grouped_data.items():
         print(f"\n--- Processing API Submission for: {city_name} ({len(city_entries)} records) ---")
@@ -466,18 +481,53 @@ def process_and_send_bcbid_tenders(params: dict):
 
             if current_failed == 0:
                 regions_processed.append(f"✅ **{city_name}**: {current_success} sent")
+                city_summary_rows.append([city_name, num_records, current_success, 0, "✅ Sent"])
             else:
                 regions_processed.append(f"⚠️ **{city_name}**: {current_success} success, {current_failed} failed")
+                city_summary_rows.append([city_name, num_records, current_success, current_failed, "⚠️ Partial/Failed"])
                 
             print(f"🎉 BC Bid API submission successful for {city_name}!")
 
         except requests.HTTPError as http_err:
             print(f"❌ HTTP error occurred: {http_err}")
             print(f"Response Text: {http_err.response.text}")
-            raise http_err
+            city_summary_rows.append([city_name, len(city_entries), 0, len(city_entries), f"❌ HTTP Error: {http_err}"])
+            api_exception = http_err
+            break
         except Exception as e:
             print(f"❌ An unexpected error occurred: {e}")
-            raise e
+            city_summary_rows.append([city_name, len(city_entries), 0, len(city_entries), f"❌ Error: {e}"])
+            api_exception = e
+            break
+
+    reason_counts = Counter(item["reason"] for item in excluded_records)
+    exclusion_detail = (
+        ", ".join(f"{reason}: {count}" for reason, count in sorted(reason_counts.items()))
+        if reason_counts
+        else "0"
+    )
+    overall_status = (
+        "failure"
+        if api_exception is not None
+        else ("partial" if total_failed > 0 else ("success" if total_found > 0 else "empty"))
+    )
+    append_summary_section(
+        "BC Bid Data Processor Summary",
+        bullets=[
+            ("Status", status_badge(overall_status)),
+            ("Region", region_name),
+            ("Input CSV Records", raw_input_count),
+            ("Matched Execution Window", window_count),
+            ("Excluded (Unrelated)", f"{len(excluded_records)} ({exclusion_detail})" if excluded_records else "0"),
+            ("Mapped & Classified", total_found),
+            ("API Uploaded", f"**{total_success}** succeeded, **{total_failed}** failed"),
+        ],
+        table_headers=["City", "Mapped", "Uploaded", "Failed", "Status"],
+        table_rows=city_summary_rows,
+    )
+
+    if api_exception is not None:
+        raise api_exception
         
     if total_found > 0 or regions_failed:
         color_code = 3066993 if total_failed == 0 else 15158332 # Green if all good, Red if any failures
@@ -519,7 +569,21 @@ if __name__ == "__main__":
         print("Weekday:", weekday)
         if datetime.now().weekday() == 5 or datetime.now().weekday() == 6:
             print("Ignoring error on Saturday or Sunday.")
+            append_summary_section(
+                "BC Bid Data Processor Summary",
+                bullets=[
+                    ("Status", status_badge("skipped")),
+                    ("Input File", f"`{MAIN_DIR}/bid_recent.csv` not found (weekend run — ignored)"),
+                ],
+            )
             exit(0)
+        append_summary_section(
+            "BC Bid Data Processor Summary",
+            bullets=[
+                ("Status", status_badge("failure")),
+                ("Input File", f"`{MAIN_DIR}/bid_recent.csv` not found (scraper produced 0 tables or artifact missing)"),
+            ],
+        )
         raise ValueError("No File Found")
     else:
         print(f"Processing {MAIN_DIR}/bid_recent.csv...")

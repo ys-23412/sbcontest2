@@ -134,9 +134,19 @@ def process_and_send_porthardy_tenders(params: dict):
     city_name = "Port Hardy"
     file_prefix = "porthardy_tender"
 
+    raw_input_count = len(tender_records)
     # 1. Early Exit if No Data
     if not tender_records:
         print(f"No tender records to process for {region_name}.")
+        from lib.step_summary import append_summary_section, status_badge
+        append_summary_section(
+            "Port Hardy Data Processor Summary",
+            bullets=[
+                ("Status", status_badge("empty")),
+                ("Region", region_name),
+                ("Input CSV Records", 0),
+            ],
+        )
         send_discord_embed(
             webhook_url=discord_webhook_url,
             title=f"🤖 {region_name} Harvester: Zero Tenders",
@@ -213,6 +223,17 @@ def process_and_send_porthardy_tenders(params: dict):
     total_failed = 0
 
     if total_found == 0:
+        from lib.step_summary import append_summary_section, status_badge
+        append_summary_section(
+            "Port Hardy Data Processor Summary",
+            bullets=[
+                ("Status", status_badge("empty")),
+                ("Region", region_name),
+                ("Input CSV Records", raw_input_count),
+                ("Posted Today (PST)", len(filtered_records)),
+                ("Mapped Records", 0),
+            ],
+        )
         print("No new tenders found for today, or all records failed mapping. Exiting.")
         return
 
@@ -282,6 +303,19 @@ def process_and_send_porthardy_tenders(params: dict):
         print(f"❌ An unexpected error occurred during API Submission: {e}")
         total_failed = total_found
 
+    from lib.step_summary import append_summary_section, status_badge
+    append_summary_section(
+        "Port Hardy Data Processor Summary",
+        bullets=[
+            ("Status", status_badge("failure" if total_failed and not total_success else ("partial" if total_failed else "success"))),
+            ("Region", f"{region_name} (`{city_name}`)"),
+            ("Input CSV Records", raw_input_count),
+            ("Posted Today (PST)", len(filtered_records)),
+            ("Mapped & Classified", total_found),
+            ("API Uploaded", f"**{total_success}** succeeded, **{total_failed}** failed"),
+        ],
+    )
+
     # --- Step 7: Send Discord Embed ---
     color_code = 3066993 if total_failed == 0 else 15158332 # Green if all good, Red if any failures
     
@@ -312,6 +346,7 @@ def process_and_send_porthardy_tenders(params: dict):
 
 # main to read and send files
 if __name__ == "__main__":
+    from lib.step_summary import append_summary_section, status_badge
     main_csv = f"{FILE_DIR}/porthardy_enriched_bids.csv"
     if not os.path.exists(main_csv):
         print(f"Error: The file {main_csv} was not found.")
@@ -320,17 +355,21 @@ if __name__ == "__main__":
         print("Weekday:", weekday)
         if datetime.now().weekday() == 5 or datetime.now().weekday() == 6:
             print("Ignoring error on Saturday or Sunday.")
+            append_summary_section("Port Hardy Data Processor Summary", bullets=[("Status", status_badge("skipped")), ("Input File", f"`{main_csv}` not found (weekend skip)")])
             exit(0)
         # if file porthardy_new_bids_raw.csv is available then just assume no new bids
         if os.path.exists(f"{FILE_DIR}/porthardy_new_bids_raw.csv"):
             print("Ignoring error as likely no new entries were found.")
+            append_summary_section("Port Hardy Data Processor Summary", bullets=[("Status", status_badge("empty")), ("Input File", f"`{main_csv}` not found (`porthardy_new_bids_raw.csv` present — 0 new entries)")])
             exit(0)
+        append_summary_section("Port Hardy Data Processor Summary", bullets=[("Status", status_badge("failure")), ("Input File", f"`{main_csv}` not found")])
         raise ValueError("No File Found")
     else:
         print(f"Processing {main_csv}")
         try:
             tender_records = pd.read_csv(main_csv)
         except pd.errors.EmptyDataError:
+            append_summary_section("Port Hardy Data Processor Summary", bullets=[("Status", status_badge("empty")), ("Input File", f"`{main_csv}` is empty (0 rows)")])
             exit(0)
         # make into json objects
         tender_records = tender_records.to_dict('records')
@@ -343,6 +382,7 @@ if __name__ == "__main__":
             process_and_send_porthardy_tenders(params)
         except Exception as e:
             print(f"❌ An unexpected error occurred: {e}")
+            append_summary_section("Port Hardy Data Processor Summary", bullets=[("Status", status_badge("failure")), ("Input File", f"`{main_csv}`"), ("Error", f"`{type(e).__name__}: {str(e)[:200]}`")])
             try:
                 discord_webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
                 send_discord_embed(

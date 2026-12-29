@@ -7,6 +7,7 @@ import re
 import requests # Added for Discord webhook
 from dotenv import load_dotenv
 from lib.discord import send_discord_message
+from lib.step_summary import append_summary_section, status_badge
 
 def clean_column_names(df):
     """
@@ -111,24 +112,47 @@ def main():
     print("--- Starting Tender Validation Script ---")
 
     total_files_processed = 0
+    total_recent_entries = 0
     any_recent_tenders_found_overall = False
+    validation_rows = []
 
     for config in csv_configs:
         csv_file = config["file_name"]
         city_name = config["city"]
+        csv_path = os.path.join(base_dir, csv_file)
 
         # Check if the file exists before processing to count only existing files
-        if os.path.exists(os.path.join(base_dir, csv_file)):
+        if os.path.exists(csv_path):
             total_files_processed += 1
-            _, found_recent_in_file = validate_tenders(base_dir, csv_file, city_name, pacific_tz)
+            try:
+                total_rows = len(pd.read_csv(csv_path))
+            except Exception:
+                total_rows = 0
+            recent_df, found_recent_in_file = validate_tenders(base_dir, csv_file, city_name, pacific_tz)
+            recent_count = len(recent_df)
+            total_recent_entries += recent_count
             if found_recent_in_file:
                 any_recent_tenders_found_overall = True
+                validation_rows.append([city_name, f"`{csv_file}`", total_rows, recent_count, "✅ Recent tenders found"])
             else:
                 print(f"Validation complete for {csv_file}. No recent entries found for {city_name}.")
+                validation_rows.append([city_name, f"`{csv_file}`", total_rows, 0, "💤 None today/yesterday"])
         else:
-            print(f"File not found: {os.path.join(base_dir, csv_file)}. Skipping this config.")
+            print(f"File not found: {csv_path}. Skipping this config.")
+            validation_rows.append([city_name, f"`{csv_file}`", "—", "—", "⏭️ File not present"])
 
     print("\n--- Tender Validation Script Finished ---")
+
+    append_summary_section(
+        "Tender CSV Validation Summary",
+        bullets=[
+            ("Status", status_badge("success" if any_recent_tenders_found_overall else ("empty" if total_files_processed > 0 else "skipped"))),
+            ("CSV Files Checked", f"{total_files_processed}/{len(csv_configs)}"),
+            ("Recent Entries (Today/Yesterday PST)", total_recent_entries),
+        ],
+        table_headers=["Portal / City", "CSV File", "Total Rows", "Recent Entries", "Status"],
+        table_rows=validation_rows,
+    )
 
     # Send Discord message if no recent tenders were found across multiple files
     if not any_recent_tenders_found_overall and total_files_processed > 1:

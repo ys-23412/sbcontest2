@@ -78,6 +78,15 @@ async def main():
             
         if target_df is None:
             print("No tables found on the page.")
+            from lib.step_summary import append_summary_section, status_badge
+            append_summary_section(
+                "SRD Scraper Summary",
+                bullets=[
+                    ("Status", status_badge("empty")),
+                    ("Listing URL", url),
+                    ("Result", "No tables found on page"),
+                ],
+            )
             return
 
         # Extract underlying URLs using lxml
@@ -231,6 +240,18 @@ async def main():
         enriched_df.to_csv(f"{FILE_DIR}/srd_enriched_bids.csv", index=False)
 
         print(f"Scraping task complete. Saved {len(enriched_df)} enriched records.")
+        from lib.step_summary import append_summary_section, status_badge
+        append_summary_section(
+            "SRD Scraper Summary",
+            bullets=[
+                ("Status", status_badge("success" if len(enriched_df) > 0 else "empty")),
+                ("Listing URL", url),
+                ("Total Listing Bids", len(target_df)),
+                (f"Posted Within Last {days_threshold} Days", len(new_bids)),
+                ("Enriched Records Saved", f"{len(enriched_df)} (`{FILE_DIR}/srd_enriched_bids.csv`)"),
+                ("Contacts Extracted", sum(1 for r in enriched_results if r.get("email"))),
+            ],
+        )
 
 if __name__ == "__main__":
     asyncio.run(main())

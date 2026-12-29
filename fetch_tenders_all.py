@@ -1071,6 +1071,8 @@ TENDER_CONFIGS = [
 
 
 async def main():
+    from lib.step_summary import append_summary_section, status_badge
+
     load_dotenv()  # Load environment variables from .env file
     removed = keep_only_caches()
     if removed:
@@ -1078,6 +1080,7 @@ async def main():
     ensure_profile_dir()
 
     tender_configs = TENDER_CONFIGS
+    base_dir = os.getenv('BASE_DIR', "screenshots_output")
 
     proxy_username = os.getenv('IPROYAL_USERNAME')
     proxy_password = os.getenv('IPROYAL_PASSWORD')
@@ -1092,35 +1095,108 @@ async def main():
     # Chrome and the proxy session; swapped for a new exit IP when a portal keeps being bot-checked
     session = BrowserSession(BUNDLE_DIR, proxy_username, proxy_password, budget.meter)
 
+    portal_rows = []
+    for cfg in tender_configs:
+        label = cfg["base_url_env_key"].replace("TENDER_BASE_", "").replace("_URL", "")
+        portal_rows.append([
+            f"{label} ({cfg['city_name']})",
+            f"`{cfg['csv_file_name']}`",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "⏭️ Not reached",
+        ])
+
     print("--- Initializing Pydoll Browser ---")
     has_errors = False
+    error_message = ""
     try:
         await session.start()
         await asyncio.sleep(5)
-        for config_item in tender_configs:
+        for idx, config_item in enumerate(tender_configs):
+            label = config_item["base_url_env_key"].replace("TENDER_BASE_", "").replace("_URL", "")
+            portal_title = f"{label} ({config_item['city_name']})"
+            csv_name = config_item["csv_file_name"]
             base_url = os.getenv(config_item['base_url_env_key'])
             if not base_url:
                 print(f"Skipping {config_item['city_name']} - No URL found.")
+                portal_rows[idx] = [portal_title, f"`{csv_name}`", "—", 0, 0, 0, 0, "⏭️ No URL configured"]
                 continue
 
             current_config = {
                 "base_url": base_url,
-                "csv_file_name": config_item['csv_file_name'],
+                "csv_file_name": csv_name,
                 "city_name": config_item['city_name']
             }
 
+            before = dict(budget.counts)
             # session.tab: a swap on an earlier portal replaced the tab
             await fetch_single_tender(session.tab, current_config, budget, session=session)
+
+            d_loaded = budget.counts["loaded"] - before.get("loaded", 0)
+            d_reused = budget.counts["reused"] - before.get("reused", 0)
+            d_bot = budget.counts["bot_check"] - before.get("bot_check", 0)
+            d_skipped = (budget.counts["skipped"] - before.get("skipped", 0)) + (
+                budget.counts["no_tender"] - before.get("no_tender", 0)
+            )
+            d_listing_bot = budget.counts["listing_bot_check"] - before.get("listing_bot_check", 0)
+
+            csv_path = os.path.join(base_dir, csv_name)
+            csv_count = 0
+            if os.path.exists(csv_path):
+                try:
+                    csv_count = len(pd.read_csv(csv_path))
+                except Exception:
+                    csv_count = 0
+
+            if d_listing_bot > 0:
+                p_status = "🚫 Listing bot-checked"
+            elif d_bot > 0 and d_loaded == 0:
+                p_status = "⚠️ Detail bot-checked"
+            elif csv_count > 0:
+                p_status = "✅ Scraped" if d_bot == 0 else "⚠️ Partial (some bot-checked)"
+            else:
+                p_status = "💤 No active tenders"
+
+            portal_rows[idx] = [
+                portal_title,
+                f"`{csv_name}`",
+                csv_count,
+                d_loaded,
+                d_reused,
+                d_bot,
+                d_skipped,
+                p_status,
+            ]
             # Short rest between different portals
             await asyncio.sleep(random.uniform(2, 5))
 
     except Exception as e:
         has_errors = True
+        error_message = str(e)
         print(f"An error occurred during browser initialization or main loop: {e}")
     finally:
         await session.close()
         # Keep what was learned even when the run stops early, then say where the data went
         budget.finish()
+        csvs_written = sum(1 for row in portal_rows if isinstance(row[2], int) and row[2] > 0)
+        bullets = [
+            ("Status", status_badge("failure" if has_errors else "success")),
+            ("Portals Configured", f"{sum(1 for c in tender_configs if os.getenv(c['base_url_env_key']))}/{len(tender_configs)}"),
+            ("Portal CSVs Written", csvs_written),
+            ("Detail Pages", f"{budget.counts['loaded']} loaded, {budget.counts['reused']} reused, {budget.counts['bot_check']} bot-checked, {budget.counts['skipped']} backoff-skipped"),
+            ("Proxy Mode", f"`{PROXY_HOST}`" if uses_proxy else "Direct (no proxy)"),
+        ]
+        if error_message:
+            bullets.append(("Error", error_message[:200]))
+        append_summary_section(
+            "Bonfire Portal Scans",
+            bullets=bullets,
+            table_headers=["Portal", "CSV File", "CSV Rows", "Loaded", "Reused", "Bot-Checked", "Skipped/Failed", "Status"],
+            table_rows=portal_rows,
+        )
         print_run_report(budget)
         # The workflow saves this folder for the next run: the caches only (the URL db is committed in data/)
         try:

@@ -107,3 +107,7 @@ jobs:
         name: upload-data
         path: data/
         retention-days: 10 # Artifact will now be retained for 90 days
+
+    - name: Job summary
+      if: always()
+      run: python -m lib.step_summary finalize --job "Camofox PROD Tenders" --status "${{ job.status }}"

@@ -76,6 +76,10 @@ jobs:
             data/
           retention-days: 1
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Dev BC Bid Scraper" --status "${{ job.status }}"
+
   processor_job:
     runs-on: macos-latest
     needs: scraper_job
@@ -119,6 +123,10 @@ jobs:
         with:
           name: upload_data
           path: data/
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Dev BC Bid Processor" --status "${{ job.status }}"
   
   # bcbid:
   #   runs-on: ubuntu-latest # Changed from macos-latest to ubuntu-latest for Xvfb and apt-get compatibility

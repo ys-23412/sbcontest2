@@ -180,16 +180,36 @@ async def extract_tables():
                 
         except ValueError as e:
             print(f"\n❌ No tables were found on the page. Error details: {e}")
+            from lib.step_summary import append_summary_section, status_badge
+            append_summary_section(
+                "CanadaBuys Scraper Summary",
+                bullets=[
+                    ("Status", status_badge("failure")),
+                    ("Browser Timezone", f"`{validated_timezone}`"),
+                    ("Tables Found", 0),
+                    ("Error", f"`{str(e)[:200]}`"),
+                ],
+            )
             discord_message = f"❌ No tables were found on the page. Error details: {e}"
             webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
             send_discord_message(discord_message, webhook_url)
             return
         # save to csv
         # we expect two tables on that page
+        tables_found = len(dfs)
         df.to_csv(RAW_CSV, index=False)
 
         if not os.path.exists(RAW_CSV):
             print(f"❌ Input file not found: {RAW_CSV}")
+            from lib.step_summary import append_summary_section, status_badge
+            append_summary_section(
+                "CanadaBuys Scraper Summary",
+                bullets=[
+                    ("Status", status_badge("failure")),
+                    ("Tables Found", tables_found),
+                    ("Error", f"`{RAW_CSV}` not written"),
+                ],
+            )
             return
 
         # Read the dataset
@@ -198,6 +218,9 @@ async def extract_tables():
         for col in tender_detail_columns:
             if col not in df.columns:
                 df[col] = None
+        details_processed = 0
+        details_failed = 0
+        contacts_extracted = 0
         for index, row in df.iterrows():
             url = row['link']
             if pd.isna(url):
@@ -243,6 +266,7 @@ async def extract_tables():
                     is_selected = content_element.get_attribute('aria-selected')
                     if is_selected != 'true':
                         print("❌ Content is not ready. Skipping click.")
+                        details_failed += 1
                         continue
                     # 5. Grab your data!
                     # text_data = await content_element.get_text()
@@ -270,6 +294,8 @@ async def extract_tables():
                 # Contracting authority and Email
                 df.at[index, 'Contracting authority name'] = safe_extract(soup, '.field--name-field-tender-contact-contactname .field--item')
                 df.at[index, 'Contracting authority email'] = safe_extract(soup, '.field--name-field-tender-contact-email .field--item')
+                if df.at[index, 'Contracting authority email']:
+                    contacts_extracted += 1
 
                 # Buying organization(s) - Could be multiple, so we extract as a list
                 df.at[index, 'Buying organization(s)'] = safe_extract(
@@ -278,11 +304,13 @@ async def extract_tables():
                     is_list=True
                 )
 
+                details_processed += 1
                 print(f"✅ Extracted info for {url.split('/')[-1]}")
 
             except Exception as e:
                 traceback.print_exc()
                 print(f"❌ Failed to process {url}. Error: {e}")
+                details_failed += 1
 
     # Save the updated DataFrame
     if not os.path.exists(FILE_DIR):
@@ -290,6 +318,20 @@ async def extract_tables():
         
     df.to_csv(OUTPUT_CSV, index=False)
     print(f"\n🎉 Done! All detailed data has been saved to: {OUTPUT_CSV}")
+    from lib.step_summary import append_summary_section, status_badge
+    status = "empty" if len(df) == 0 else ("partial" if details_failed else "success")
+    append_summary_section(
+        "CanadaBuys Scraper Summary",
+        bullets=[
+            ("Status", status_badge(status)),
+            ("Browser Timezone", f"`{validated_timezone}`"),
+            ("Tables Found", tables_found),
+            ("Listing Rows", len(df)),
+            ("Detail Pages", f"**{details_processed}** succeeded, **{details_failed}** failed"),
+            ("Contact Emails Extracted", contacts_extracted),
+            ("Output CSV", f"`{OUTPUT_CSV}`"),
+        ],
+    )
         # https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/cb-935-68737969
         # get more details from the bids
 if __name__ == "__main__":

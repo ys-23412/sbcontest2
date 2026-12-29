@@ -45,6 +45,10 @@ jobs:
       - name: Run tests and report to Discord
         run: python -m tests.run_and_report
 
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Weekly Scraper Tests" --status "${{ job.status }}"
+
   # Runs the Bonfire scraper once over every portal (listing, then two tender pages each)
   # without uploading anything: tests/test_live_bonfire.py. Portals that are answered with
   # Cloudflare's bot check fail their test, so expect some red here; the report names them.
@@ -106,3 +110,7 @@ jobs:
           # Start Xvfb
           Xvfb :99 -screen 0 1920x1080x24 -ac +extension GLX +render -noreset &
           python -m tests.run_and_report tests/test_live_bonfire.py
+
+      - name: Job summary
+        if: always()
+        run: python -m lib.step_summary finalize --job "Bonfire Live Check" --status "${{ job.status }}"

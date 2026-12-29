@@ -90,7 +90,14 @@ async def scrape(tab):
 
     if target_df.empty:
         print("No bids found on the page.")
-        return
+        return {
+            "url": url,
+            "total_listing": 0,
+            "days_threshold": int(os.getenv('NEW_BID_DAYS_THRESHOLD', 5)),
+            "new_bids": 0,
+            "enriched": 0,
+            "contacts": 0,
+        }
 
     # Parse the 'Posted' dates (Port Hardy format: "Posted: Apr 09, 2026")
     def parse_date(date_str):
@@ -214,10 +221,31 @@ async def scrape(tab):
     enriched_df.to_csv(f"{FILE_DIR}/porthardy_enriched_bids.csv", index=False)
 
     print(f"Scraping task complete. Saved {len(enriched_df)} enriched records.")
+    return {
+        "url": url,
+        "total_listing": len(target_df),
+        "days_threshold": days_threshold,
+        "new_bids": len(new_bids),
+        "enriched": len(enriched_df),
+        "contacts": sum(1 for r in enriched_results if r.get("email")),
+    }
 
 
 async def main():
-    await run_with_fallback(scrape, get_browser_options, label="porthardy")
+    from lib.step_summary import append_summary_section, status_badge
+
+    stats = await run_with_fallback(scrape, get_browser_options, label="porthardy") or {}
+    append_summary_section(
+        "Port Hardy Scraper Summary",
+        bullets=[
+            ("Status", status_badge("success" if stats.get("enriched", 0) > 0 else "empty")),
+            ("Listing URL", stats.get("url", "https://porthardy.ca/municipal-hall/staff/tender-and-bid-opportunities/")),
+            ("Total Listing Bids", stats.get("total_listing", 0)),
+            (f"Posted Within Last {stats.get('days_threshold', 5)} Days", stats.get("new_bids", 0)),
+            ("Enriched Records Saved", f"{stats.get('enriched', 0)} (`{FILE_DIR}/porthardy_enriched_bids.csv`)"),
+            ("Contacts Extracted", stats.get("contacts", 0)),
+        ],
+    )
 
 
 if __name__ == "__main__":

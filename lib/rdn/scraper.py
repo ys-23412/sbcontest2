@@ -254,10 +254,30 @@ async def scrape(tab):
     enriched_df.to_csv(f"{FILE_DIR}/rdn_enriched_bids.csv", index=False)
 
     print(f"Scraping task complete. Saved {len(enriched_df)} enriched records.")
+    return {
+        "total_listing": len(target_df),
+        "days_threshold": days_threshold,
+        "new_bids": len(new_bids),
+        "enriched": len(enriched_df),
+        "contacts": sum(1 for r in enriched_results if r.get("email")),
+    }
 
 
 async def main():
-    await run_with_fallback(scrape, get_browser_options, label="rdn")
+    from lib.step_summary import append_summary_section, status_badge
+
+    stats = await run_with_fallback(scrape, get_browser_options, label="rdn") or {}
+    append_summary_section(
+        "RDN Scraper Summary",
+        bullets=[
+            ("Status", status_badge("success" if stats.get("enriched", 0) > 0 else "empty")),
+            ("Listing URL", LISTING_URL),
+            ("Total Listing Bids", stats.get("total_listing", 0)),
+            (f"Posted Within Last {stats.get('days_threshold', 5)} Days", stats.get("new_bids", 0)),
+            ("Enriched Records Saved", f"{stats.get('enriched', 0)} (`{FILE_DIR}/rdn_enriched_bids.csv`)"),
+            ("Contacts Extracted", stats.get("contacts", 0)),
+        ],
+    )
 
 
 if __name__ == "__main__":
