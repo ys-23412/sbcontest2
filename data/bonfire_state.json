@@ -988,6 +988,24 @@
    "saved_at": 1798059208.3833907,
    "visits": 1
   },
+  "https://icbc.bonfirehub.ca/opportunities/115194": {
+   "details": {
+    "close_date": "Jan 25th 2027, 6:00 PM MST",
+    "contact_information": "Jason Lo, jason.lo@icbc.com",
+    "days_left": "26",
+    "open_date": "Dec 30th 2026, 10:00 PM MST",
+    "project": "Odometer Photo Validation Tool Solution",
+    "project_description": "ICBC is seeking a qualified supplier to provide an odometer photo validation tool that will integrate into ICBC's online portal. ICBC looks to procure a solution capable of validating photos of an odometer, extracting an odometer reading from a photo and confirms photo reading matches the ICBC customer\u2019s declaration, and the solution should be able to integrate into ICBC\u2019s online renewal transaction with minimal disruption.",
+    "ref": "NRFP 9592",
+    "status": "Open",
+    "type": "NRFP"
+   },
+   "failures": 0,
+   "first_visit_at": 1798752631.7515123,
+   "last_visit_at": 1798752631.7515123,
+   "saved_at": 1798752631.7515123,
+   "visits": 1
+  },
   "https://islandhealth.bonfirehub.ca/opportunities/113889": {
    "failures": 1,
    "first_visit_at": 1796701605.8454583,
